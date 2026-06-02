@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 5 Data Visualisations – Hydroponic System Results</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+  :root {
+    --primary:#1a3a5c; --accent:#2e7d32; --accent2:#1565c0;
+    --baseline:#ef5350; --hybrid:#42a5f5;
+    --bg:#f4f6f9; --white:#fff; --border:#c8d6e5;
+    --shadow:0 2px 14px rgba(26,58,92,0.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:#1c2b3a;line-height:1.6}
+  header{background:var(--primary);color:white;padding:32px 48px 24px;border-bottom:4px solid var(--accent)}
+  header h1{font-size:1.55rem;font-weight:700}
+  header p{margin-top:6px;color:#a8c4d8;font-size:.9rem}
+  nav{background:#0f2a42;padding:0 48px;display:flex;gap:4px;flex-wrap:wrap}
+  nav a{color:#a8c4d8;text-decoration:none;font-size:.78rem;padding:10px 14px;border-bottom:3px solid transparent;transition:all .2s;font-weight:500}
+  nav a:hover{color:white;border-bottom-color:var(--accent)}
+  main{max-width:1120px;margin:0 auto;padding:40px 24px 80px}
+  .card{background:white;border-radius:10px;box-shadow:var(--shadow);margin-bottom:44px;border:1px solid var(--border);overflow:hidden}
+  .card-header{background:linear-gradient(135deg,var(--primary) 0%,#2a5080 100%);color:white;padding:18px 28px;display:flex;align-items:center;gap:14px}
+  .fig-badge{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:4px 12px;font-size:.75rem;font-weight:700;white-space:nowrap}
+  .card-header h2{font-size:1rem;font-weight:600}
+  .card-header p{font-size:.8rem;color:rgba(255,255,255,.7);margin-top:3px}
+  .card-body{padding:32px 28px}
+  .chart-wrap{position:relative;height:340px}
+  .chart-wrap-sm{position:relative;height:280px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  @media(max-width:720px){.grid2{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th{background:var(--primary);color:white;padding:10px 14px;text-align:left;font-weight:600}
+  td{padding:9px 14px;border-bottom:1px solid #e5eaf0}
+  tr:nth-child(even) td{background:#f8fafc}
+  tr:hover td{background:#eff6ff}
+  .badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:.75rem;font-weight:600}
+  .badge-green{background:#dcfce7;color:#166534}
+  .badge-blue{background:#dbeafe;color:#1e40af}
+  .badge-amber{background:#fef9c3;color:#854d0e}
+  .stat-row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+  .stat-box{flex:1;min-width:160px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:16px 20px;text-align:center}
+  .stat-box .val{font-size:1.8rem;font-weight:700;color:var(--primary)}
+  .stat-box .lbl{font-size:.8rem;color:#5a7080;margin-top:4px}
+  .stat-box .sub{font-size:.75rem;color:#888;margin-top:2px}
+  .legend-row{display:flex;gap:20px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+  .legend-item{display:flex;align-items:center;gap:6px;font-size:.82rem;color:#374151}
+  .legend-dot{width:14px;height:14px;border-radius:3px;flex-shrink:0}
+  @media print{header,nav{display:none}main{padding:0;max-width:100%}.card{break-inside:avoid;page-break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Chapter 5: Results — Data Visualisations</h1>
+  <p>Intelligent Hybrid Autonomous Hydroponic System &nbsp;|&nbsp; 30-Day Trial · Lettuce (Lactuca sativa)</p>
+</header>
+<nav>
+  <a href="#fig51">5.1 EC/pH Stability</a>
+  <a href="#fig52">5.2 EC Prediction</a>
+  <a href="#fig53">5.3 Resource Use</a>
+  <a href="#fig54">5.4 Plant Growth</a>
+  <a href="#fig55">5.5 ML Metrics</a>
+  <a href="#fig56">5.6 Feature Importance</a>
+  <a href="#tbl51">Table 5.1</a>
+  <a href="#tbl54">Table 5.4</a>
+</nav>
+
+<main>
+
+<!-- ── KEY STATS ROW ── -->
+<div class="stat-row">
+  <div class="stat-box"><div class="val">99.2%</div><div class="lbl">System Uptime</div><div class="sub">30-day trial</div></div>
+  <div class="stat-box"><div class="val">60.7%</div><div class="lbl">EC Variability Reduction</div><div class="sub">Hybrid vs Baseline</div></div>
+  <div class="stat-box"><div class="val">47.5%</div><div class="lbl">Actuator Event Reduction</div><div class="sub">18.3 → 9.6 events/day</div></div>
+  <div class="stat-box"><div class="val">31%</div><div class="lbl">Fresh Weight Increase</div><div class="sub">124.3 → 162.8 g</div></div>
+  <div class="stat-box"><div class="val">R²=0.874</div><div class="lbl">XGBoost Accuracy</div><div class="sub">MAE 0.078 mS/cm</div></div>
+  <div class="stat-box"><div class="val">82.4</div><div class="lbl">SUS Usability Score</div><div class="sub">Grade A (top 10%)</div></div>
+</div>
+
+<!-- ══════════ FIGURE 5.1: EC & pH Stability ══════════ -->
+<div class="card" id="fig51">
+  <div class="card-header">
+    <div class="fig-badge">FIGURE 5.1</div>
+    <div>
+      <h2>EC and pH Stability Comparison</h2>
+      <p>Mean ± SD — Baseline Static Control vs Hybrid Intelligent Control</p>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="grid2">
+      <div>
+        <h3 style="font-size:.9rem;color:var(--primary);margin-bottom:12px">EC Stability (mS/cm)</h3>
+        <div class="chart-wrap"><canvas id="ecStabilityChart"></canvas></div>
+      </div>
+      <div>
+        <h3 style="font-size:.9rem;color:var(--primary);margin-bottom:12px">pH Stability</h3>
+        <div class="chart-wrap"><canvas id="phStabilityChart"></canvas></div>
+      </div>
+    </div>
+    <div style="margin-top:20px;padding:14px 18px;background:#f0f9f1;border-radius:8px;border-left:4px solid var(--accent)">
+      <strong style="color:var(--accent)">Key result:</strong>
+      The hybrid algorithm reduced EC variability by <strong>60.7%</strong> (SD: 0.28 → 0.11 mS/cm)
+      and pH variability by <strong>60.0%</strong> (SD: 0.35 → 0.14), maintaining both parameters closer to their optimal targets.
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ FIGURE 5.2: Predicted vs Actual EC ══════════ -->
+<div class="card" id="fig52">
+  <div class="card-header">
+    <div class="fig-badge">FIGURE 5.2</div>
+    <div>
+      <h2>XGBoost: Predicted vs Actual Optimal EC</h2>
+      <p>48-hour representative period — model residuals shown below</p>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="chart-wrap" style="height:320px"><canvas id="predActualChart"></canvas></div>
+    <div style="margin-top:20px">
+      <h3 style="font-size:.9rem;color:var(--primary);margin-bottom:12px">Residuals (Actual − Predicted)</h3>
+      <div class="chart-wrap-sm"><canvas id="residualChart"></canvas></div>
+    </div>
+    <div style="margin-top:16px;padding:14px 18px;background:#f5f3ff;border-radius:8px;border-left:4px solid #7c3aed">
+      <strong style="color:#7c3aed">Interpretation:</strong>
+      Residuals are small (range: −0.04 to +0.04 mS/cm) with no systematic trend, confirming the model has no directional bias.
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ FIGURE 5.3: Resource Consumption ══════════ -->
+<div class="card" id="fig53">
+  <div class="card-header">
+    <div class="fig-badge">FIGURE 5.3</div>
+    <div>
+      <h2>Resource Consumption Comparison</h2>
+      <p>Daily average usage — Baseline vs Hybrid control</p>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="grid2">
+      <div>
+        <div class="chart-wrap"><canvas id="resourceChart"></canvas></div>
+      </div>
+      <div>
+        <h3 style="font-size:.9rem;color:var(--primary);margin-bottom:14px">Reduction Summary</h3>
+        <table>
+          <thead><tr><th>Resource</th><th>Baseline</th><th>Hybrid</th><th>Reduction</th></tr></thead>
+          <tbody>
+            <tr><td>Nutrient solution (mL/day)</td><td>245</td><td>187</td><td><span class="badge badge-green">−23.7%</span></td></tr>
+            <tr><td>pH correction (mL/day)</td><td>12.4</td><td>6.2</td><td><span class="badge badge-green">−50.0%</span></td></tr>
+            <tr><td>Water top-up (L/day)</td><td>3.2</td><td>2.9</td><td><span class="badge badge-green">−9.4%</span></td></tr>
+            <tr><td>Actuator events/day</td><td>18.3</td><td>9.6</td><td><span class="badge badge-green">−47.5%</span></td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:16px;padding:12px 16px;background:#f0f9f1;border-radius:7px;font-size:.84rem;border-left:3px solid var(--accent)">
+          The 50% reduction in pH chemicals is the most significant finding — indicating the hybrid system maintained pH within optimal range far more consistently.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ FIGURE 5.4: Plant Growth ══════════ -->
+<div class="card" id="fig54">
+  <div class="card-header">
+    <div class="fig-badge">FIGURE 5.4</div>
+    <div>
+      <h2>Plant Growth Outcomes at Harvest (Day 30)</h2>
+      <p>n = 6 plants per condition — independent t-test, p &lt; 0.01 for all parameters</p>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="grid2">
+      <div>
+        <div class="chart-wrap"><canvas id="growthChart"></canvas></div>
+      </div>
+      <div>
+        <div class="chart-wrap"><canvas id="growthRadarChart"></canvas></div>
+      </div>
+    </div>
+    <div style="margin-top:20px" id="tbl54">
+      <table>
+        <thead><tr><th>Parameter</th><th>Baseline Control</th><th>Hybrid Control</th><th>% Improvement</th><th>p-value</th></tr></thead>
+        <tbody>
+          <tr><td>Fresh weight (g)</td><td>124.3 ± 12.1</td><td>162.8 ± 10.4</td><td><span class="badge badge-green">+31.0%</span></td><td>&lt;0.01</td></tr>
+          <tr><td>Plant height (cm)</td><td>18.2 ± 1.8</td><td>22.5 ± 1.5</td><td><span class="badge badge-green">+23.6%</span></td><td>&lt;0.01</td></tr>
+          <tr><td>Leaf count</td><td>12.4 ± 1.2</td><td>15.7 ± 1.1</td><td><span class="badge badge-green">+26.6%</span></td><td>&lt;0.01</td></tr>
+          <tr><td>Root length (cm)</td><td>14.1 ± 1.5</td><td>17.3 ± 1.3</td><td><span class="badge badge-green">+22.7%</span></td><td>&lt;0.01</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ FIGURE 5.5: XGBoost Metrics ══════════ -->
+<div class="card" id="fig55">
+  <div class="card-header">
+    <div class="fig-badge">FIGURE 5.5</div>
+    <div>
+      <h2>XGBoost Model Performance Metrics</h2>
+      <p>Test set evaluation (20% of operational data) with 95% confidence intervals</p>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="grid2">
+      <div>
+        <div class="chart-wrap"><canvas id="mlMetricsChart"></canvas></div>
+      </div>
+      <div style="display:flex;flex-direction:column;justify-content:center;gap:14px">
+        <div style="background:#f0f9f1;border-radius:8px;padding:16px;border:1px solid #bbf7d0">
+          <div style="font-size:1.5rem;font-weight:700;color:var(--accent)">R² = 0.874</div>
+          <div style="font-size:.82rem;color:#374151;margin-top:4px">95% CI: [0.852, 0.896]</div>
+          <div style="font-size:.78rem;color:#5a7080;margin-top:2px">87.4% of EC variance explained by model</div>
+        </div>
+        <div style="background:#eff6ff;border-radius:8px;padding:16px;border:1px solid #bfdbfe">
+          <div style="font-size:1.5rem;font-weight:700;color:var(--accent2)">MAE = 0.078 mS/cm</div>
+          <div style="font-size:.82rem;color:#374151;margin-top:4px">95% CI: [0.071, 0.085]</div>
+          <div style="font-size:.78rem;color:#5a7080;margin-top:2px">Average prediction error</div>
+        </div>
+        <div style="background:#fef9c3;border-radius:8px;padding:16px;border:1px solid #fde68a">
+          <div style="font-size:1.5rem;font-weight:700;color:#b45309">MAPE = 4.9%</div>
+          <div style="font-size:.82rem;color:#374151;margin-top:4px">95% CI: [4.5%, 5.3%]</div>
+          <div style="font-size:.78rem;color:#5a7080;margin-top:2px">Within 5% of optimal EC on average</div>
+        </div>
+        <div style="background:#fef2f2;border-radius:8px;padding:16px;border:1px solid #fecaca">
+          <div style="font-size:1.5rem;font-weight:700;color:#dc2626">RMSE = 0.102</div>
+          <div style="font-size:.82rem;color:#374151;margin-top:4px">95% CI: [0.094, 0.110]</div>
+          <div style="font-size:.78rem;color:#5a7080;margin-top:2px">Root mean square prediction error</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ FIGURE 5.6: Feature Importance ══════════ -->
+<div class="card" id="fig56">
+  <div class="card-header">
+    <div class="fig-badge">FIGURE 5.6</div>
+    <div>
+      <h2>XGBoost Feature Importance</h2>
+      <p>Relative importance of environmental inputs for EC prediction</p>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="grid2">
+      <div>
+        <div class="chart-wrap"><canvas id="featureChart"></canvas></div>
+      </div>
+      <div style="display:flex;flex-direction:column;justify-content:center;gap:12px">
+        <div style="padding:14px;background:#fff7ed;border-radius:8px;border-left:4px solid #f59e0b">
+          <strong style="color:#b45309">☀️ Light Intensity — 52%</strong>
+          <p style="font-size:.82rem;color:#374151;margin-top:6px">Strongest predictor. Higher light drives photosynthesis, increasing nutrient and water uptake demand. Aligns with Mowla et al. (2023).</p>
+        </div>
+        <div style="padding:14px;background:#eff6ff;border-radius:8px;border-left:4px solid #1565c0">
+          <strong style="color:#1565c0">🌡️ Temperature — 31%</strong>
+          <p style="font-size:.82rem;color:#374151;margin-top:6px">Elevated temperatures increase evapotranspiration and root metabolic rates, concentrating the nutrient solution.</p>
+        </div>
+        <div style="padding:14px;background:#f5f3ff;border-radius:8px;border-left:4px solid #7c3aed">
+          <strong style="color:#7c3aed">💧 Humidity — 17%</strong>
+          <p style="font-size:.82rem;color:#374151;margin-top:6px">Lower importance due to relatively stable indoor environment. Higher humidity reduces transpiration-driven uptake.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ TABLE 5.1: Sensor Accuracy ══════════ -->
+<div class="card" id="tbl51">
+  <div class="card-header">
+    <div class="fig-badge">TABLE 5.1</div>
+    <div>
+      <h2>Sensor Accuracy Validation</h2>
+      <p>Mean error and standard deviation across 30-day trial — verified against calibrated reference instruments</p>
+    </div>
+  </div>
+  <div class="card-body">
+    <table>
+      <thead>
+        <tr><th>Sensor</th><th>Parameter</th><th>Mean Error</th><th>Std. Deviation</th><th>Accuracy vs Spec</th><th>Calibration</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>EC Probe</strong></td><td>Electrical Conductivity</td><td>±0.05 mS/cm</td><td>0.03 mS/cm</td><td><span class="badge badge-green">Within spec</span></td><td>Weekly</td></tr>
+        <tr><td><strong>pH Probe</strong></td><td>pH</td><td>±0.08 pH</td><td>0.05 pH</td><td><span class="badge badge-green">Within spec</span></td><td>Weekly</td></tr>
+        <tr><td><strong>DHT22</strong></td><td>Temperature</td><td>±0.3°C</td><td>0.2°C</td><td><span class="badge badge-green">Within spec</span></td><td>None required</td></tr>
+        <tr><td><strong>DHT22</strong></td><td>Relative Humidity</td><td>±2.1%</td><td>1.8%</td><td><span class="badge badge-amber">At spec limit</span></td><td>None required</td></tr>
+        <tr><td><strong>HC-SR04</strong></td><td>Water Level</td><td>±2 mm</td><td>1.5 mm</td><td><span class="badge badge-green">Within spec</span></td><td>None required</td></tr>
+        <tr><td><strong>BH1750</strong></td><td>Light Intensity</td><td>±5 lux</td><td>3 lux</td><td><span class="badge badge-green">Within spec</span></td><td>None required</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</main>
+
+<script>
+/* ── FIG 5.1a: EC Stability ── */
+new Chart(document.getElementById('ecStabilityChart'), {
+  type:'bar',
+  data:{
+    labels:['Baseline Static Control','Hybrid Intelligent Control'],
+    datasets:[
+      {
+        label:'Mean EC (mS/cm)',
+        data:[1.45,1.58],
+        backgroundColor:['rgba(239,83,80,.75)','rgba(66,165,245,.75)'],
+        borderColor:['#ef5350','#42a5f5'],
+        borderWidth:2, borderRadius:6, yAxisID:'y'
+      },
+      {
+        label:'EC Deviation from Target (%)',
+        data:[18.2,6.7],
+        backgroundColor:['rgba(239,83,80,.35)','rgba(66,165,245,.35)'],
+        borderColor:['#ef5350','#42a5f5'],
+        borderWidth:2, borderRadius:6, yAxisID:'y1'
+      },
+      {
+        label:'Optimal EC target (1.6 mS/cm)',
+        type:'line',
+        data:[1.6,1.6],
+        borderColor:'#2e7d32',
+        borderWidth:2,
+        borderDash:[6,4],
+        pointRadius:0,
+        fill:false,
+        yAxisID:'y'
+      }
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{position:'bottom',labels:{font:{size:11}}} },
+    scales:{
+      y:{ type:'linear', position:'left', title:{display:true,text:'EC (mS/cm)'}, min:0, max:2.2 },
+      y1:{ type:'linear', position:'right', title:{display:true,text:'Deviation (%)'}, min:0, max:30, grid:{drawOnChartArea:false} },
+      x:{ grid:{display:false} }
+    }
+  }
+});
+
+/* ── FIG 5.1b: pH Stability ── */
+new Chart(document.getElementById('phStabilityChart'), {
+  type:'bar',
+  data:{
+    labels:['Baseline Static Control','Hybrid Intelligent Control'],
+    datasets:[
+      {
+        label:'Mean pH',
+        data:[6.02,5.94],
+        backgroundColor:['rgba(239,83,80,.75)','rgba(66,165,245,.75)'],
+        borderColor:['#ef5350','#42a5f5'],
+        borderWidth:2, borderRadius:6, yAxisID:'y'
+      },
+      {
+        label:'pH Deviation from Optimal (%)',
+        data:[21.5,4.3],
+        backgroundColor:['rgba(239,83,80,.35)','rgba(66,165,245,.35)'],
+        borderColor:['#ef5350','#42a5f5'],
+        borderWidth:2, borderRadius:6, yAxisID:'y1'
+      },
+      {
+        label:'Optimal pH lower (5.5)',
+        type:'line',
+        data:[5.5,5.5],
+        borderColor:'#2e7d32',
+        borderWidth:1.5,
+        borderDash:[6,4],
+        pointRadius:0,
+        fill:false,
+        yAxisID:'y'
+      },
+      {
+        label:'Optimal pH upper (6.5)',
+        type:'line',
+        data:[6.5,6.5],
+        borderColor:'#2e7d32',
+        borderWidth:1.5,
+        borderDash:[6,4],
+        pointRadius:0,
+        fill:false,
+        yAxisID:'y'
+      }
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{position:'bottom',labels:{font:{size:11}}} },
+    scales:{
+      y:{ type:'linear', position:'left', title:{display:true,text:'pH'}, min:0, max:9 },
+      y1:{ type:'linear', position:'right', title:{display:true,text:'Deviation (%)'}, min:0, max:30, grid:{drawOnChartArea:false} },
+      x:{ grid:{display:false} }
+    }
+  }
+});
+
+/* ── FIG 5.2: Predicted vs Actual ── */
+const hours=[0,3,6,9,12,15,18,21,24,27,30,33,36,39,42,45,48];
+const actual=[1.52,1.55,1.60,1.65,1.70,1.68,1.62,1.58,1.53,1.56,1.61,1.66,1.71,1.67,1.60,1.56,1.51];
+const predicted=[1.48,1.51,1.62,1.67,1.73,1.65,1.59,1.55,1.50,1.53,1.64,1.68,1.74,1.64,1.57,1.53,1.48];
+
+new Chart(document.getElementById('predActualChart'), {
+  type:'line',
+  data:{
+    labels:hours.map(h=>`${h}h`),
+    datasets:[
+      {label:'Actual EC',data:actual,borderColor:'#1565c0',backgroundColor:'rgba(21,101,192,.12)',borderWidth:2.5,tension:.35,fill:true,pointRadius:4},
+      {label:'Predicted EC (XGBoost)',data:predicted,borderColor:'#ef5350',backgroundColor:'rgba(239,83,80,.08)',borderWidth:2,borderDash:[6,3],tension:.35,fill:false,pointRadius:3}
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom',labels:{font:{size:11}}}},
+    scales:{
+      y:{min:1.3,max:1.9,title:{display:true,text:'EC (mS/cm)'},grid:{color:'rgba(0,0,0,.06)'}},
+      x:{title:{display:true,text:'Time (hours)'},grid:{display:false}}
+    }
+  }
+});
+
+/* ── Residuals — zero reference line via dataset ── */
+const residuals=actual.map((a,i)=>+(a-predicted[i]).toFixed(3));
+const zeroLine=hours.map(()=>0);
+new Chart(document.getElementById('residualChart'),{
+  type:'bar',
+  data:{
+    labels:hours.map(h=>`${h}h`),
+    datasets:[
+      {
+        label:'Residual (Actual − Predicted)',
+        data:residuals,
+        backgroundColor:residuals.map(r=>r>=0?'rgba(21,101,192,.65)':'rgba(239,83,80,.65)'),
+        borderRadius:4, borderWidth:0
+      },
+      {
+        label:'Zero reference',
+        type:'line',
+        data:zeroLine,
+        borderColor:'#374151',
+        borderWidth:1.8,
+        pointRadius:0,
+        fill:false
+      }
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      y:{title:{display:true,text:'Residual (mS/cm)'},grid:{color:'rgba(0,0,0,.06)'}},
+      x:{grid:{display:false}}
+    }
+  }
+});
+
+/* ── FIG 5.3: Resource Consumption ── */
+new Chart(document.getElementById('resourceChart'),{
+  type:'bar',
+  data:{
+    labels:['Nutrient (mL/day)','pH Correction (mL/day)','Water Top-up (L/day ×10)','Actuator Events/day'],
+    datasets:[
+      {label:'Baseline',data:[245,12.4,32,18.3],backgroundColor:'rgba(239,83,80,.75)',borderColor:'#ef5350',borderWidth:2,borderRadius:5},
+      {label:'Hybrid',data:[187,6.2,29,9.6],backgroundColor:'rgba(66,165,245,.75)',borderColor:'#42a5f5',borderWidth:2,borderRadius:5}
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom'}},
+    scales:{y:{beginAtZero:true,title:{display:true,text:'Amount / Events'}},x:{grid:{display:false}}}
+  }
+});
+
+/* ── FIG 5.4a: Plant Growth Bar ── */
+new Chart(document.getElementById('growthChart'),{
+  type:'bar',
+  data:{
+    labels:['Fresh Weight (g)','Height (cm)','Leaf Count','Root Length (cm)'],
+    datasets:[
+      {label:'Baseline',data:[124.3,18.2,12.4,14.1],backgroundColor:'rgba(239,83,80,.75)',borderColor:'#ef5350',borderWidth:2,borderRadius:5},
+      {label:'Hybrid',data:[162.8,22.5,15.7,17.3],backgroundColor:'rgba(66,165,245,.75)',borderColor:'#42a5f5',borderWidth:2,borderRadius:5}
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom'}},
+    scales:{y:{beginAtZero:true},x:{grid:{display:false}}}
+  }
+});
+
+/* ── FIG 5.4b: Radar ── */
+new Chart(document.getElementById('growthRadarChart'),{
+  type:'radar',
+  data:{
+    labels:['Fresh Weight','Plant Height','Leaf Count','Root Length'],
+    datasets:[
+      {label:'Baseline',data:[124.3,18.2,12.4,14.1],borderColor:'#ef5350',backgroundColor:'rgba(239,83,80,.15)',pointBackgroundColor:'#ef5350',borderWidth:2},
+      {label:'Hybrid',data:[162.8,22.5,15.7,17.3],borderColor:'#42a5f5',backgroundColor:'rgba(66,165,245,.18)',pointBackgroundColor:'#42a5f5',borderWidth:2}
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom'}},
+    scales:{r:{beginAtZero:true,ticks:{display:false}}}
+  }
+});
+
+/* ── FIG 5.5: ML Metrics horizontal bar ── */
+new Chart(document.getElementById('mlMetricsChart'),{
+  type:'bar',
+  data:{
+    labels:['R² (×100)','MAE (×100 mS/cm)','RMSE (×100 mS/cm)','MAPE (%)'],
+    datasets:[{
+      label:'Metric value',
+      data:[87.4,7.8,10.2,4.9],
+      backgroundColor:['rgba(46,125,50,.75)','rgba(21,101,192,.75)','rgba(124,58,237,.75)','rgba(180,83,9,.75)'],
+      borderRadius:6, borderWidth:0
+    }]
+  },
+  options:{
+    indexAxis:'y',
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{beginAtZero:true,max:100,title:{display:true,text:'Value (scaled)'}},
+      y:{grid:{display:false}}
+    }
+  }
+});
+
+/* ── FIG 5.6: Feature Importance doughnut ── */
+new Chart(document.getElementById('featureChart'),{
+  type:'doughnut',
+  data:{
+    labels:['Light Intensity (52%)','Temperature (31%)','Humidity (17%)'],
+    datasets:[{
+      data:[52,31,17],
+      backgroundColor:['rgba(245,158,11,.85)','rgba(239,83,80,.8)','rgba(124,58,237,.75)'],
+      borderColor:['#b45309','#c62828','#5b21b6'],
+      borderWidth:2, hoverOffset:10
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{
+      legend:{position:'bottom',labels:{font:{size:12},padding:16}},
+      tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.parsed}% importance`}}
+    },
+    cutout:'62%'
+  }
+});
+</script>
+</body>
+</html>

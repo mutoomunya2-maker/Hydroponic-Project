@@ -1,0 +1,958 @@
+--- PAGE 1 ---
+An Intelligent hybrid Algorithm for an Autonomous hydroponic
+system
+By
+Emmanuel Vincent Chikarati R223795B
+Proposal submitted for review for the Hardware Engineering
+In the Faculty of Computer Engineering Informatics and
+Communications
+At the University of Zimbabwe
+Supervisor: Mr R Sidimeli
+--- PAGE 2 ---
+ii
+--- PAGE 3 ---
+Declaration
+I, Emmanuel Vincent Chikarati, hereby declare that this project with title, An Intelligent hybrid
+control algorithm for an Autonomous Hydroponic System, is the result of my own research and
+effort. This research was carried out with dedication and in full compliance with the guidelines
+and ethical standards of the University of Zimbabwe. All sources and references used in this
+research project have been appropriately acknowledged.
+I further confirm that this research has not been submitted either in full or in part, to any other
+institution for the purpose of obtaining a degree or diploma.
+Emmanuel Vincent Chikarati
+Signature:
+iii
+--- PAGE 4 ---
+Approval
+This research project is submitted for approval by the undersigned supervisor. I confirm that
+the work presented is original and meets the standards required for Honours Hardware
+Engineering at the University of Zimbabwe.
+Supervisor’s name: Mr R. Sidimeli
+Supervisor’s signature:
+iv
+--- PAGE 5 ---
+Acknowledgements
+I would like to express my gratitude to everyone who has been part of my journey on this
+project, “An Intelligent Hybrid Control Algorithm for an Autonomous Hydroponic system”.
+First and foremost, I extend my appreciation to my supervisor for his unwavering support,
+encouragement and guidance. I truly appreciate his expertise and patience which helped me
+solve challenges throughout the process.
+I am also grateful to the University of Zimbabwe, especially the Department for providing a
+supportive environment and resources to carry this research project. Your suggestions and
+feedback strengthened the quality of my research and I really value your contributions.
+A special thanks to my peers and classmates for their collaboration and valuable input during
+the research. Their support and suggestions were really helpful
+Finally, I wish to acknowledge my family, whose constant encouragement motivated me
+throughout this journey.
+To everyone who contributed to the success of this research project, I offer my deepest thanks.
+v
+--- PAGE 6 ---
+Abstract
+In recent years, agriculture has evolved with the integration of technology and this enables new
+techniques that meet the increasing demand for food and conserving natural resources. The
+global shift towards sustainable agriculture has positioned hydroponics as a key technology for
+food production because of its high growth rates for plants and higher yields. Due to operational
+complexity, particularly the need for constant human monitoring and adjustment of nutrient
+concentration and pH levels, static set point logic and resource inefficiency, the demand of
+hydroponic systems has increased. This projects aims to address these limitations by designing
+and implementing a fully autonomous hydroponic system that with an intelligent hybrid control
+algorithm. The system integrates rule based logic with a machine learning model to
+dynamically manage nutrient and pH levels in response to dynamic plant needs and dynamic
+environmental conditions. Data on light intensity, temperature, EC, pH and humidity was
+collected through sensors and in changing environments. A diagnostic module fuses data from
+multiple sensors to detect anomalies and potential system failures. A node-RED dashboard
+provides real-time monitoring and remote control capabilities. The methodology followed a
+design science research approach involving iterative development and testing. A rule based
+control logic will be built first and used to collect data to train a model. This research provides
+a significant step towards truly autonomous and sustainable agricultural systems, with potential
+applications for hobbyists, commercial growers and research institutions.
+vi
+--- PAGE 7 ---
+Table of Contents
+Declaration ......................................................................................... iii
+Approval ............................................................................................. iv
+Acknowledgements .............................................................................. v
+Abstract .............................................................................................. vi
+Table of Figures .................................................................................. ix
+List of Tables ........................................................................................ x
+List of symbols and abbreviations ...................................................... xi
+1 Introduction .................................................................................. 1
+1.1 Introduction: ........................................................................... 1
+1.2 Background and Context of the Project: ................................. 1
+1.3 Problem Statement .................................................................. 2
+1.4 Aim ......................................................................................... 3
+1.5 Research objectives ................................................................ 3
+1.6 Scope and limitations of the project: ...................................... 3
+1.6.1 Scope ................................................................................. 3
+1.6.2 Limitations ........................................................................ 4
+1.7 Feasibility Study: .................................................................... 4
+1.7.1 Technical Feasibility ......................................................... 4
+1.7.2 Operational Feasibility ...................................................... 5
+1.7.3 Economic Feasibility......................................................... 5
+1.8 Significance and motivation for the project: .......................... 6
+1.9 Work plan: .............................................................................. 7
+1.10 Conclusion: .......................................................................... 7
+2 Literature Review ......................................................................... 8
+2.1 Introduction: ........................................................................... 8
+2.2 Review of Relevant Literature: .............................................. 8
+2.2.1 Evolution of Smart Hydroponics ...................................... 8
+vii
+--- PAGE 8 ---
+2.2.2 Advanced Control Methodologies .................................... 9
+2.2.3 Machine Learning Applications ........................................ 9
+2.2.4 Internet of things Infrastructure ...................................... 10
+2.2.5 Environmental Factors and Plant Physiology ................. 11
+2.3 Discussion of similar projects or systems: ........................... 11
+2.4 Identification of gaps or areas for improvement: ................. 12
+2.5 Conclusion: ........................................................................... 14
+3 Methodology .............................................................................. 15
+3.1 Introduction .......................................................................... 15
+3.2 Research Methodology ......................................................... 15
+3.3 Methods and techniques: ...................................................... 17
+3.3.1 Hardware Integration and System Assembly .................. 17
+3.3.2 Software Architecture and Algorithm Development ....... 18
+3.3.3 Data Collection Methodology ......................................... 19
+3.4 Tools and technologies: ........................................................ 20
+3.4.1 Hardware Components .................................................... 20
+3.4.2 Software Tools and Libraries .......................................... 23
+3.4.3 Development Environment ............................................. 24
+3.5 Project requirements and design considerations: .................. 25
+3.5.1 Functional Requirements ................................................ 25
+3.5.2 Non-Functional Requirements ........................................ 26
+3.5.3 Security and Safety Considerations ................................ 27
+3.6 Validation and Testing Strategy ............................................ 27
+3.7 Chapter conclusion: .............................................................. 28
+4 References .................................................................................. 29
+viii
+--- PAGE 9 ---
+Table of Figures
+Figure 1.1: Gantt chart ......................................................................... 7
+Figure 3.1: Raspberry Pi Model B ..................................................... 20
+Figure 3.2: EC Sensor ........................................................................ 21
+Figure 3.3: pH Sensor ........................................................................ 21
+Figure 3.4: DHT22 Sensor ................................................................. 21
+Figure 3.5: HC-SR04 ultrasonic sensor .............................................. 22
+Figure 3.6: BH1750 digital light sensor ............................................. 22
+Figure 3.7: 12v DC solenoid valve ..................................................... 22
+Figure 3.8: Kamoer-type peristaltic pump ......................................... 23
+Figure 3.9: Python .............................................................................. 23
+Figure 3.10: Numpy ........................................................................... 24
+Figure 3.11: Node-RED ..................................................................... 24
+Figure 3.12: VS Code ......................................................................... 25
+ix
+--- PAGE 10 ---
+List of Tables
+Table 1: Estimated Budget ......................................................................................................... 5
+x
+--- PAGE 11 ---
+List of symbols and abbreviations
+Symbol / Abbreviation Meaning
+AI Artificial Intelligence
+ANFIS Adaptive Neuro-Fuzzy Inference
+BH1750 Model of digital light sensor
+CNN Convolutional Neural Network
+DC Direct Current
+DHT22 Digital Humidity and Temperature sensor model
+EC Electrical Conductivity
+GPIO General Purpose Input/ Output
+HC-SR04 Ultrasonic distance sensor model
+IoT Internet of Things
+ML Machine Learning
+Node-RED Flow-based development tool for visual programming
+PID Proportional-Integral-Derivative Controller
+RPi Raspberry Pi
+SVM Support Vector Machine
+VS Code Visual Studio Code
+XGBoost Extreme Gradient Boosting (Machine Learning Algorithm)
+xi
+--- PAGE 12 ---
+1 Introduction
+1.1 Introduction:
+This chapter presents an overview of the research project to develop an intelligent, fully
+autonomous hydroponic system. It creates the starting point for the entire research project
+including the project background, core problems in existing hydroponic systems and the
+research aims and objectives. In addition to that, it outlines the scope and limitations of the
+project, examines its feasibility from multiple views and discusses the significance of
+developing such a system for various stakeholders. The chapter concludes with a detailed work
+plan for the research project completion.
+1.2 Background and Context of the Project:
+Hydroponics is a method of growing of plants without soil but rather using a nutrient in a
+solvent (for example water) to provide nutrients. Hydroponics offers control over plant
+nutrition. Growers control growing conditions and achieve higher yields compared to existing
+farming methods (Dutta et al., 2025). Food production demand mostly in urban and resource
+constrained environments has led to adoption of hydroponics as a technology for addressing
+future food security issues.
+However, the superior control offered by hydroponic systems comes with operational
+complexity compared to soil-based cultivation, where the soil acts as buffer for nutrient
+availability and pH levels (Catota-Ocapana et al., 2025). In hydroponic systems, the nutrient
+solution is not static because electrical conductivity levels change due to plant uptake and water
+evaporation, while pH level drifts occur as a result of root processes and enzyme activity (Liu
+et al., 2025). These dynamic changes increase the need of frequent manual intervention and
+affect the widespread adoption of hydroponic farming.
+Existing automated hydroponics system are mostly based on simple threshold systems that
+maintain fixed set points. For example, when EC falls below a predetermined threshold, these
+systems automatically feed nutrients to restore the target level (Bharathy, Tamilselvi and
+Kavitha, 2025). These systems represent an improvement over entirely manual operation but
+they lack intelligence and adaptability. They cannot respond to the dynamic needs of plants,
+which vary based on growth stage, environmental conditions and other factors (Mowla et al.,
+--- PAGE 13 ---
+2023). These limitations often leads to resource waste through over-dosing of nutrients or plant
+death through under-dosing.
+Artificial Intelligence and Internet of things hydroponic systems provides solutions to the
+above problems. IoT-enabled sensors can provide real-time data of crucial parameters, while
+machine learning algorithms can analyse patterns in sensor data to make intelligent decisions
+about nutrient and pH management (Tatas et al., 2022; Ahamed et al., 2025). The combination
+of these technologies with static control logic can create truly autonomous systems that can
+operate for extended periods without constant human intervention while conserving resources
+and allowing plant health.
+1.3 Problem Statement
+Although hydroponic farming have many advantages, its operational complexity remains a
+challenge to widespread adoption. Growers, from hobbyists to commercial farmers and
+research institutions, face challenges in maintaining stable nutrient solutions. This problem is
+evidenced by the present recommendation in hydroponic guides for daily manual testing of EC
+and pH levels which is time consuming and requires high labour.
+Insufficient nutrient management in hydroponic systems leads to nutrient lockout when plants
+are not able to consume available nutrients due to incorrect pH levels or poor EC management.
+This has led to total crop failures (Liu et al., 2025). Hydroponic systems require constant human
+monitoring and small-to-medium scale farmers frequently become discouraged and give up on
+the practise.
+Existing solutions to the problems include manual monitoring where growers spend a lot of
+time testing and changing nutrient sometimes more than once a day which is time consuming
+and prone to errors by people. Another solution is automation systems but they are usually
+expensive and most of them use static set point logic that can’t adapt to dynamic plant needs
+and environmental conditions.(Catota-Ocapana et al., 2025). These systems still require people
+to do things like calibration, filling up reservoir and troubleshooting.
+If these problem are not solved, they will continue constraining the capacity of hydroponic
+system to enhance sustainable food production. The continuing research on optimizing nutrient
+management in hydroponic system validates the existence of the problem. (Mowla et al., 2023).
+2
+--- PAGE 14 ---
+The core problem is the inability of current hydroponic systems to automatically adjust pH and
+nutrient management in response to dynamic needs of plants and fluctuating environments
+leading to inefficient resource use and high labour.
+1.4 Aim
+The primary aim of this research is to create a fully autonomous hydroponic system that adaptly
+regulates nutrient concentration and pH levels through a hybrid control algorithm hence
+attaining enhanced resource use and plant health in comparison to static set point systems.
+1.5 Research objectives
+1. To implement a hybrid algorithm that fuses rule based logic with machine learning to
+dynamically adjust nutrient concentration and pH levels in response to dynamic
+environmental conditions and plant growth stages.
+2. To create a diagnostic module capable of integrating data from multiple sensors to
+detect sensor calibration errors and system anomalies.
+3. To design a custom Node-RED dashboard platform for remote control and monitoring
+and data visualization.
+1.6 Scope and limitations of the project:
+1.6.1 Scope
+To attain results within the timeframe and available resources, this research project is restricted
+to a single Deep Water Culture reservoir growing a fast growing plant (lettuce) to enable quick
+testing and iteration. The hardware includes integration of industry-standard sensors measuring
+EC, pH, water level, temperature, humidity and light intensity. For actuation, peristaltic pumps
+will be used for pH regulation and nutrient dosing and solenoid values for automated top up.
+The software scope includes creating the Node-RED dashboard interface for remote control
+and monitoring and data visualization, implementing the diagnostic module capable of fusing
+data from multiple sensors to detect sensor calibration errors and system anomalies and
+developing a hybrid control algorithm for dynamic pH and nutrient concentration regulation.
+3
+--- PAGE 15 ---
+1.6.2 Limitations
+A number of restrictions that could affect the project's findings should be taken into account
+while assessing the outcomes. Firstly, the calibration and long-term stability of the EC and pH
+sensor which are known to drift are essential to the system's accuracy and dependability. If
+routine maintenance is not performed, this sensor drift may progressively deteriorate system
+performance.
+Secondly, data gathered from the particular growing environment and plant species is utilized
+in the study will be used to train the machine learning model created during this project. As a
+result, without retraining on pertinent data, the model's predictions could not be entirely
+applicable to other plant species, growth substrates or environmental circumstances.
+Besides that, the project purposefully ignores other crucial aspects of plant production, such as
+ambient carbon dioxide levels, pest control, disease prevention, and grow light scheduling, in
+favour of concentrating only on nutrient concentration and pH regulation. Although these
+elements are crucial for thorough crop management, including them would increase the
+project's scope beyond what is practical given the time and resources at hand.
+Lastly, the validation period is restricted to the length of a single growing cycle, which can
+miss long-term trends in system performance or seasonal fluctuations.
+1.7 Feasibility Study:
+1.7.1 Technical Feasibility
+This research project is highly technically feasible. The Raspberry Pi 4 controller, Atlas
+Scientific sensors, actuators and peripherals are all readily available and frequently used in
+similar IoT and automation projects. Python has been chosen as the main programming
+language because of its large library ecosystem and robust support for machine learning and
+hardware interface applications.
+Robust machine learning algorithm implementations are offered by libraries like scikit-learn
+and XGBoost and simple hardware control is made possible via RPi.GPIO. The Node-RED
+platform provides an easy way of building dashboards. The technological viability of the
+suggested approach is confirmed by the numerous successful implementations of comparable
+component integrations in published research and open-source projects.
+4
+--- PAGE 16 ---
+1.7.2 Operational Feasibility
+This research project has a high operational feasibility and a high chance of being adopted and
+implemented successfully. After completion of the initial setup and calibration, little
+involvement will be required. The Node-RED dashboard can be utilized even with people
+without strong technical backgrounds as it offers an easy-to-use interface for tracking system
+Lettuce is a fast-growing plant with a comparatively short germination to harvest duration
+hence its selection as the test crop improves operational viability. Within the research project
+timeframe, lettuce enables quick system performance testing, iteration and validation.
+Additionally, individual components may be tested, upgraded or replaced separately without
+need of system reconfiguration which makes both hardware and software components
+maintenance and troubleshooting easier.
+1.7.3 Economic Feasibility
+Table 1: Estimated Budget
+Category Item Quantity Unit Cost(USD) Total Cost (USD)
+Core Controller Raspberry Pi 4 + 1 $75 $75
+SD Card
+Sensors EC sensor and 1 $20 $20
+Circuit
+PH sensor and 1 $10 $10
+circuit
+Water level 1 $2 $2
+sensor
+Temperature 1 $7 $7
+and Humidity
+sensor
+Light Sensor 1 $2 $2
+Actuators Peristaltic 3 $6 $18
+pumps
+Solenoid valve 1 $5 $5
+Relay module 1 $3 $3
+Miscellaneous Wires, - - $20
+enclosures,
+reservoir, air
+pump,
+Total estimated $162
+budget
+5
+--- PAGE 17 ---
+This research project’s economic feasibility is medium to high. For the research prototype the
+estimated total cost of all hardware components, sensors and sensors is about 162 US dollars
+which is a reasonable investment compared to other commercial automated systems currently
+on the market.
+From a cost-benefit analysis, this investment might yield significant returns as commercial
+growers might save money by using fertilizers effectively. Automation also increase profits by
+lowering labour expenses by increasing autonomy duration reducing constant human
+monitoring which benefits home growers and hobbyists since it requires less time and improves
+growing success rates, which can result in larger yields and lower crop losses.
+Long-term financial gains include increased resource efficiency, especially with regard to water
+and nutrient use and may be eligible for environmental certifications or incentives in some
+areas.
+1.8 Significance and motivation for the project:
+This study is important for many stakeholder groups and solves a number of challenges in the
+agricultural sector. This research project offers the possibility of a completely “set-and-forget”
+hydroponic system that lowers the learning curve and time commitment for home growers and
+hobbyists including people who might have been put off by the conventional hydroponic
+systems.
+The cost reduction, improved plant health and high yields will also be advantageous to
+commercial farmers boosting profitability. Fertilizer loss will be reduced due to better dosage
+and staff members will concentrate on other value-adding tasks like crop planning and
+marketing because of reduced human intervention.
+This research project provides a versatile platform for researching plant nutrition in a highly
+regulated data-rich setting to the scientific community. Plant responses may all be investigated
+because of the availability of sensors and data logging capabilities. Then documentation of the
+methods and system architecture adds to the knowledge in intelligent systems and agricultural
+automation.
+This research project provides an open case study on the use of microcontrollers and
+microprocessors in computer hardware engineering as well as information on how electrical
+components and microcontrollers are applied in the field.
+6
+--- PAGE 18 ---
+This research project is driven by the realization that hydroponics produce yields for
+sustainable food production but their adoption is hindered by challenges. This research project
+attempts to eliminate the challenges and shift to more sustainable methods by solving the
+challenges using intelligent automation.
+1.9 Work plan:
+Figure 1.1: Gantt chart
+1.10 Conclusion:
+This research chapter established the ground for the development of an intelligent hybrid
+control algorithm for an autonomous hydroponic system providing the background context of
+hydroponic farming and its current limitations, the problem of insufficient autonomous nutrient
+management, the aim and objectives that will direct the development the algorithm. The
+feasibility has shown that the research project is technically, operationally and economically
+feasible. This research project is significant to hobbyists, commercial operations and research
+institutions, proving the potential impact of successfully developing a truly autonomous
+hydroponic system within the timeframe. The coming chapters will build on this chapter
+foundation.
+7
+--- PAGE 19 ---
+2 Literature Review
+2.1 Introduction:
+This chapter provides a thorough analysis of published publications and current research that
+are relevant to the evolution and development of intelligent hydroponic systems. The literature
+review follows the development of hydroponic automation from simple monitoring systems to
+intelligent, predictive management through reactive control. This chapter outlines the
+theoretical and practical background for the proposed research by looking at current techniques,
+technologies and methodologies used in hydroponic automation and smart agriculture.
+Additionally, the assessment highlights the special contributions this project seeks to bring to
+the area and identifies important gaps in current systems that support its necessity. The chapter
+provides an assessment of hydroponic automation by producing information from industry
+publications, conference proceedings and peer-reviewed research studies.
+2.2 Review of Relevant Literature:
+2.2.1 Evolution of Smart Hydroponics
+Digital technology into hydroponic systems has evolved through a number of stages, each of
+which builds on the capabilities of the preceding generation. The creation of Internet of things
+monitoring devices that offer real-time visibility into growing conditions has been the
+fundamental pattern in smart hydroponics research. According to (Tatas et al., 2022; Ahamed
+et al., 2025), in order to provide continuous data gathering, these architectures usually use
+microcontroller platforms like Arduino and Raspberry Pi in conjunction with a variety of
+sensors. These systems give farmers unparalleled insight into agricultural conditions and allow
+remote observation via web or mobile interfaces, these monitoring systems are a major
+improvement over conventional manual approaches.
+Hydroponic systems have emerged slowly. (Malbog et al., 2020) initialised the basis and
+further research proved the success of Raspberry Pi-based systems measuring key farming
+parameters. The gradual improvements from monitoring to control has been defined by simple
+ruled-based logic applications where sensor readings trigger actuators such as solenoid valves
+and peristaltic pumps to make needed modifications to the nutrient solution (Diaz-Delgado et
+al., 2025).
+8
+--- PAGE 20 ---
+Although they advanced over manual intervention, these early automation systems are still
+essentially reactive, as Catota-Ocapana et al. (2025) pointed out in their thorough systematic
+evaluation of smart control models for nutrition management. They are unable to adjust to the
+dynamic, non-linear features of plant physiology because they function on static set points.
+This constraint has spurred scientists to investigate more advanced control techniques that can
+manage the intricacy of biological systems.
+2.2.2 Advanced Control Methodologies
+Research into intelligence methods has been done through realizing that basic threshold-based
+control is insufficient for the best hydroponic management. Fuzzy logic control can
+accommodate imprecise inputs and incorporate expert knowledge through linguistic variables
+and it has become a particularly effective solution. According to a systematic review by
+(Catota-Ocapana et al., 2025), fuzzy control systems can achieve precision rates ranging from
+90.1 percent to 100 percent in managing critical variables like pH, EC, and temperature across
+a variety of crops for example strawberries and lettuce. These systems lessen the variability of
+biological systems by converting interpretive grower information into automated control rules.
+Recent developments have expanded fuzzy logic by creating adaptive neuro-fuzzy inference
+systems. A smart nutrient solution temperature control system for lettuce growth was published
+by (Cai et al., 2025). It used fuzzy PID control in conjunction with an adaptive strategy based
+on the Dung Beetle Optimizer algorithm. Their study showed that by constantly adapting to
+shifting system dynamics, adaptive systems can perform better than conventional fixed-
+parameter controllers. Although (Catota-Ocapana et al., 2025) noted that the application of
+such sophisticated adaptive controllers is still mostly limited to simulation environments rather
+than real field systems, this study represents a significant step toward truly intelligent control
+systems.
+2.2.3 Machine Learning Applications
+Researchers have looked into using machine learning and deep learning approaches to many
+facets of hydroponic system management concurrently with the development of fuzzy logic
+controllers. The potential of deep learning models for dynamic nutrient status monitoring in
+aquaponics systems was shown by (Taha et al., 2024), who also demonstrated how neural
+networks may identify complex patterns in sensor data that would not be visible using
+conventional analytical techniques. Their research demonstrated how deep learning can detect
+nutritional deficits in plants before they become noticeable.
+9
+--- PAGE 21 ---
+In categorization and prediction tasks related to hydroponic management, traditional machine
+learning methods have also demonstrated remarkable results. According to (Catota-Ocapana
+et al., 2025), algorithms like Random Forests and Support Vector Machines can accurately
+predict macronutrient concentrations and categorize plant health status with above 96%. These
+findings shows that machine learning techniques may be able to provide more complex and
+precise control decisions compared to more straightforward rule-based systems,.
+Convolutional Neural Networks have shown themselves to be effective instruments for non-
+invasive plant monitoring in the field of computer vision. These networks can monitor plant
+development metrics, find early indicators of nutrient deficits, and spot pest or disease issues
+before they cause serious harm by analysing digital photos (Taha et al., 2024; Catota-Ocapana
+et al., 2025).This early detection capability is especially useful in hydroponic systems, where
+issues can quickly worsen because there is no soil to act as a buffer.
+2.2.4 Internet of things Infrastructure
+A detailed assessment of IoT and wireless sensor networks for smart agriculture was carried
+out by (Mowla et al., 2023), who documented how these technologies enable agricultural data
+collecting, transmission, and analysis at previously unachievable scales. According to their
+research, IoT is useful for more than just remote monitoring; it can be used to provide advanced
+data analytics and decision support systems.
+The potential and difficulties of IoT-based smart precision farming, particularly in soilless
+agriculture environments, were examined by (Dutta et al., 2025). They determined that a
+number of crucial elements, including sensor accuracy, network dependability, data security,
+and power management, are essential for the successful implementation of IoT. According to
+their analysis, IoT infrastructure has amazing capabilities, but its adoption necessitates careful
+consideration of system integration and continuous maintenance.
+The potential of smart hydroponic systems have been significantly enhanced by the
+combination of cloud computing with IoT infrastructure. Large datasets can be stored and
+analysed, machine learning models can be trained on strong remote servers, and advanced data
+visualization and reporting capabilities are supported by cloud platforms. However, issues with
+data privacy, network reliance, and the requirement for strong cybersecurity measures are also
+brought about by this interconnectedness.
+10
+--- PAGE 22 ---
+2.2.5 Environmental Factors and Plant Physiology
+Developing intelligent control systems requires an understanding of the connection between
+plant nutrient requirements and environmental circumstances. According to (Mowla et al.,
+2023), plant nutrient uptake is a non-linear process that is greatly impacted by environmental
+conditions, especially temperature and light intensity. These results highlight the drawbacks of
+static set point systems, which are unable to take into consideration how shifting environmental
+circumstances affect plant requirements.
+Numerous characteristics of the behaviour of hydroponic systems are impacted by temperature,
+according to research. Elevated temperatures accelerate the rate of evapotranspiration, which
+causes the nutrient solution to concentrate more quickly and may raise EC over ideal levels.
+Additionally, temperature affects the amount of dissolved oxygen in the water, which has an
+impact on the efficiency of nutrient uptake and root health. Increasing photosynthetic activity
+means greater food availability to promote plant growth hence light intensity has a similar
+effect on nutrient demand (Huang, Li and Zhou, 2025).
+Simple threshold-based systems are unable to effectively handle the complicated control
+problem created by these environmental dependencies. To make the right control decisions, an
+intelligent system must take into account both the environmental context and the current sensor
+inputs. The need for context-aware control is a major driving force behind hybrid techniques
+that blend data-driven machine learning models with rule-based reasoning.
+2.3 Discussion of similar projects or systems:
+Aspects of intelligent hydroponic control have been the subject of several research initiatives,
+each of which has shown limits that the current study seeks to address while also providing
+insightful information. In order to successfully show remote management capabilities and basic
+automation of nutrient dosage, (Bouarroudj, Babaa and Touil, 2025) created an IoT-based
+monitoring and control system. Nevertheless, their system lacked predictive capabilities and
+adaptive algorithms and was mostly dependent on fixed set point control.
+(Diaz-Delgado et al., 2025) reviewed the literature on the use of artificial intelligence to
+optimize vegetable output in hydroponic settings. Their investigation showed that many
+researchers have put forth AI-based solutions, very few have developed reliable, field-
+deployable systems beyond proof-of-concept demonstrations.
+11
+--- PAGE 23 ---
+One of the more advanced methods found in recent literature is the work by (Cai et al., 2025)
+on adaptive fuzzy PID control for lettuce growing. Their approach outperformed conventional
+PID controllers by demonstrating the capacity to dynamically modify control settings. But
+rather than managing pH and nutrient concentration comprehensively, they concentrated on
+temperature control. Furthermore, rather than conducting lengthy field experiments, their
+validation was mostly carried out through simulation.
+The employment of single-algorithm techniques is a recurring theme in numerous initiatives of
+a similar nature. Typically, systems use machine learning, fuzzy logic or rule-based control
+and they hardly ever fuse several approaches in a complementing hybrid design. Because
+hybrid systems can capitalize on the advantages of many approaches while limiting their unique
+shortcomings, this gives a huge possibility for progress.
+2.4 Identification of gaps or areas for improvement:
+I derived three crucial gaps that drive and support the current effort through a methodical
+examination of the body of existing research. These gaps show where existing technologies
+are unable to provide hydroponic management that is genuinely intelligent and autonomous.
+Despite the empirical evidence that plant nutrition requirements fluctuate dynamically with
+external circumstances and growth phases, the most notable gap in present hydroponic
+automation is the predominance of static set point management. Strong evidence that nutrient
+intake is essentially non-linear and sensitive to variables like temperature and light intensity
+was presented by (Mowla et al., 2023). However, the majority of research prototypes and
+commercial systems still depend on predefined pH and EC targets.
+Although adaptive controllers like Adaptive Neuro-Fuzzy Inference Systems have been
+suggested as advancements over conventional fuzzy logic, (Catota-Ocapana et al., 2025) noted
+that their use is still mostly limited to simulation research rather than real-world applications.
+The development of practical, dependable control systems that can dynamically modify
+nutritional formulas in direct response to real-time environmental variations is severely slowed
+down by this gap between algorithmic capabilities and deployed systems.
+12
+--- PAGE 24 ---
+In order to close this gap, the present research is creating a hybrid control algorithm that blends
+machine learning predictions with rule-based safety logic to enable dynamic adaption of
+nutrient management techniques based on environmental variables. The system will be able to
+do proactive control instead of just reactive control by training the machine learning model on
+data that captures correlations between environmental elements and desirable EC levels.
+The poor integration of multi-sensor data for comprehensive system assessment is a second
+significant gap found in the literature. According to (Catota-Ocapana et al., 2025), the amount
+and calibre of input data have a significant impact on how effective intelligent algorithms are.
+Nevertheless, the majority of current systems use an isolated strategy, in which separate sensor
+readings cause distinct control actions without taking the larger system context into account.
+The diagnostic capacity is reduced as a result of this disjointed approach. For instance, a high
+EC measurement may be the result of a sensor calibration error or actual nutrient concentration
+caused by evapotranspiration. An intelligent system could distinguish between these situations
+and react appropriately by combining EC data with concurrent measurements from
+temperature, humidity, pH, and water level sensors. Similar to this, unanticipated pH drift may
+be interpreted differently depending on whether the water level is steady or fast declining owing
+to evaporation.
+This kind of multi-sensor data fusion for context-aware decision-making is carried out by a few
+number of centralized engines in the literature. By creating a diagnostic module specifically
+made to integrate data from all sensors, spot anomalies, spot possible sensor failures, and
+provide system-level intelligence that takes into account the hydroponic system's overall
+condition rather than just individual measurements, the current project directly fills this gap.
+The limited operational window of contemporary automated systems, which commonly
+necessitate manual intervention for tasks like reservoir replenishment, system cleaning, or
+sensor calibration, is the third major gap. This restriction makes it impossible to attain true
+long-term autonomy, which is necessary to fully profit from hydroponic automation. Systems
+that can operate independently for lengthy periods of time would be very beneficial to small-
+scale and hobby farmers.
+Furthermore, (Catota-Ocapana et al., 2025) noted that although resource efficiency, such as
+water conservation, is frequently cited as a positive side effect of sophisticated control systems,
+it is rarely included as a primary design target in the control architecture. In current
+13
+--- PAGE 25 ---
+implementations, the potential for intelligent systems to improve resource utilization through
+predictive rather than reactive management is still mainly untapped.
+By creating the system especially for prolonged autonomous operation with integrated resource
+management, our project tackles these problems. In order to enable proactive rather than
+reactive control measures and lower the frequency of necessary interventions, the hybrid
+algorithm will incorporate predictions of the future state of the system. Nutrient dosage will
+be improved to save waste while preserving ideal plant nutrition, and water top-up will be
+intelligently controlled based on evaporation rate forecasts derived from environmental
+circumstances.
+2.5 Conclusion:
+The development of hydroponic automation from simple monitoring systems through reactive
+control to the present state of intelligent, adaptive management has been charted in this
+overview of the literature. Although individual technologies like fuzzy logic control, machine
+learning for plant health monitoring, and IoT infrastructure have advanced significantly, the
+review has shown that there are still significant gaps in the integration of these capabilities into
+comprehensive, field-deployable systems.
+The current study project is clearly justified by the three highlighted major gaps: low
+operational autonomy, inadequate data fusion and static setpoint control. This project intends
+to advance the state of the art in intelligent hydroponic systems by creating a hybrid control
+algorithm that combines rule-based logic with machine learning predictions, putting in place a
+diagnostic module that performs multi-sensor data fusion, and building the system for extended
+autonomous operation with integrated resource management. The approach used to close these
+gaps and accomplish the goals of the research will be covered in depth in the next chapter.
+14
+--- PAGE 26 ---
+3 Methodology
+3.1 Introduction
+The research methods and development strategy used in this project are described in this
+chapter. The first section of the chapter describes the general foundation for research
+methodology, particularly the Design Science Research technique that directs the autonomous
+hydroponic system's iterative development and assessment. The approaches and strategies
+used for algorithm design, software development and hardware integration are covered in detail
+in the following sections. Along with outlining the data collection and analysis processes that
+will allow system performance validation, the chapter also examines the technologies and tools
+chosen for implementation as well as the requirements gathering and design considerations that
+shaped system architecture. The chapter establishes the thorough and methodical strategy used
+to accomplish the research objectives. .
+3.2 Research Methodology
+The Design Science Research technique, which is especially well-suited for research involving
+the creation of unique artefacts to address recognized challenges, is used in this project.
+Iterative cycles of design, development, and assessment are a hallmark of design science
+research, enabling ongoing solution refinement based on testing and feedback (Hevner et al.,
+2004). Because it explicitly takes into account the engineering aspects of system development
+while upholding the rigor required of academic research, this methodology is suitable for the
+current undertaking.
+For this project, the Design Science Research process goes through a number of different
+stages. The literature research and issue description, which established the need for intelligent,
+autonomous hydroponic systems, addressed problem identification and motivation phase. The
+second stage entails establishing the solution's goals, which have been stated as the research
+aims and objectives concentrating on the development of hybrid algorithms, the production of
+diagnostic modules and creation of custom dashboards.
+The project's primary technical work is done in the third phase, design and development. The
+hardware system is put together, sensors are connected and calibrated, the hybrid control
+algorithm is built and improved, and the user interface is made at this phase. Each component
+15
+--- PAGE 27 ---
+goes through cycles of development, testing, and improvement based on performance
+observations, making this phase essentially iterative.
+The designed system is tested under actual operational settings during the fourth phase, which
+entails demonstration and assessment. Functional testing to confirm that components function
+as planned and performance evaluation contrasting the intelligent system with baseline static
+set point management are both included in this step. The last stage, communication, is
+recording the research methodology, findings, and conclusions in both an oral presentation and
+a written report.
+Because it enables adaptive development, the iterative nature of Design Science Research is
+very beneficial for this project. For instance, the design can be improved and reassessed within
+the project's timeframe if preliminary testing identifies constraints or chances for control
+algorithm enhancement. This adaptability raises the possibility of creating a reliable, efficient
+solution while preserving methodical development process documentation.
+16
+--- PAGE 28 ---
+3.3 Methods and techniques:
+3.3.1 Hardware Integration and System Assembly
+Starting with individual component testing and working its way up to complete system
+integration, the hardware integration process is methodical. The core controller is the
+Raspberry Pi 4, which was chosen due to its large GPIO capabilities for sensor and actuator
+interfacing, strong community support with documentation and enough computing power to
+run machine learning models.
+For sensor calibration, the industry-standard Atlas Scientific EC and pH sensors will be used
+which are renowned for their precision and dependability in aquatic settings. These sensors
+send readings that have been pre-processed and calibrated by the sensor modules themselves
+to the Raspberry Pi via digital interfaces. Establishing communication protocols, putting data
+validation procedures in place to find inaccurate readings, and developing calibration methods
+that will be carried out on a regular basis to preserve accuracy are all part of the integration
+process.
+The system can detect evaporation and initiate the necessary top-up activities because of the
+presence of the non-contact measurement of the reservoir water level provided by the ultrasonic
+water level sensor. The BH1750 light sensor analyses illumination intensity to determine levels
+of photosynthetic activity, while the DHT22 temperature and humidity sensor keeps an eye on
+environmental factors that affect evapotranspiration rates. To avoid damaging the controller,
+every sensor is connected to the Raspberry Pi GPIO pins with the proper voltage level
+conversion as needed.
+Three peristaltic pumps are used in actuator integration to deliver nutrient concentrate, pH up
+solution, and pH down solution, respectively. Peristaltic pumps are chosen because of their
+self-priming properties, accuracy, and capacity to handle corrosive liquids. For automatic top-
+up operations, a solenoid valve regulates the flow of water from a reservoir. Relay modules
+interfaced with the Raspberry Pi GPIO pins provide electrical isolation between the low-
+voltage controller and higher-voltage actuators.
+To shield electronics from humidity and possible water splashes, the physical construction
+involves putting every component in a secure casing. In order to avoid interference or
+unintentional disconnection, cable management makes sure that sensor and actuator cables are
+correctly routed and fastened. The reservoir itself has features for mounting sensor probes that
+17
+--- PAGE 29 ---
+guarantee the probes stay submerged even when the water level fluctuates, and it is opaque to
+stop the growth of algae.
+3.3.2 Software Architecture and Algorithm Development
+Testing and maintenance are made easier by the software architecture's modular design pattern.
+The system is divided into a number of important modules, each of which is in charge of a
+certain function. Device-specific protocols will be implemented and a single interface for data
+access, the sensor interface module manages all communication with physical sensors. Higher-
+level control logic can interact with sensor data without worrying about low-level
+communication specifics because of this abstraction layer.
+Every fifteen minutes, the data logging module continually logs all sensor readings to a local
+database. This logging facilitates trend display on the dashboard, provides historical data for
+analysis and model training, and generates an audit trail for troubleshooting. Time-series data
+can be effectively stored in the database schema with the right indexing for quick retrieval.
+The system's fundamental intelligence is represented by the hybrid control algorithm, which
+combines machine learning predictions with rule-based reasoning. The rule-based component
+manages emergency scenarios that call for quick action and applies safety restrictions. For
+instance, the rule-based system starts corrective dosing right away without waiting for machine
+learning predictions if pH deviates from safe ranges for plant health. In a similar vein, water
+level thresholds initiate prompt top-up measures to avoid reservoir depletion.
+To forecast ideal EC values, the machine learning component takes data from environmental
+sensors as inputs. Plants are cultivated under a variety of manually regulated EC values while
+environmental parameters are noted during the initial calibration phase. The correlations
+between temperature, humidity, light intensity, and the ideal EC for the particular plant species
+and growth stage are thus captured in a training dataset. The algorithm will be trained using a
+dataset from Kaggle.com and later applied to real-time data from sensors. XGBoost algorithm
+will be used for prediction because of its efficiency with tabular data, capacity to identify non-
+linear correlations and relative resistance to overfitting.
+To evaluate generalization performance, after training using the dataset from Kaggle, the model
+will work on the real-time data captured from sensors. Cross-validation is used for hyper
+parameter tuning in order to maximize model performance measures like R-squared and mean
+18
+--- PAGE 30 ---
+absolute error. The control system loads the model for real-time inference after it has been
+trained.
+The diagnostic module uses an expert system technique based on rules to accomplish multi-
+sensor data fusion. In order to identify abnormalities that can point to sensor drift, calibration
+mistakes, or emerging issues, this module continuously examines trends across all sensors. For
+example, the diagnostic module identifies a possible sensor calibration problem if EC is
+increasing while the water level stays constant and no evaporation would be anticipated given
+the ambient circumstances. Correlating pH variations with dosage actions and environmental
+conditions can also reveal unanticipated pH drift patterns.
+3.3.3 Data Collection Methodology
+For the machine learning model to be trained to produce precise predictions, the data collecting
+stage is essential. In order to capture the conditions and EC levels that the system can
+experience during regular operation, this step uses an organized experimental approach. EC is
+manually adjusted to different levels within the permissible range for lettuce growing, usually
+between 1.2 and 2.0 milli-siemens per centimetre, while plants are cultivated in the hydroponic
+system.
+In order to ensure that the dataset captures correlations between temperatures, humidity, light
+intensity, and ideal EC, environmental factors are let to vary naturally during the day and
+throughout various weather conditions. To verify that various EC levels are having discernible
+effects on plant performance, growth measurements and visual monitoring of plant health
+indicators are used. This validation guarantees that the dataset is not just capturing noise but
+also contains relevant signal.
+Automated detection of sensor malfunctions or unusual readings, manual review of logged data
+to find and fix any systematic problems, and recording of any manual interventions or system
+modifications are done during the data collection period for data quality assurance procedures.
+A large Kaggle dataset will be used to enable reliable model training, and the target dataset size
+is established based on the model's complexity and the quantity of input features.
+19
+--- PAGE 31 ---
+3.4 Tools and technologies:
+3.4.1 Hardware Components
+The Raspberry Pi 4 Model B, which has 4 gigabytes of RAM, is the key component of the
+hardware platform. It offers enough processing power to execute the Python-based control
+software and machine learning inference while consuming little electricity for continuous
+operation. The Raspberry Pi's broad GPIO capabilities, sizable community support base, and
+track record of dependability in Internet of Things applications serve as justifications for its
+use.
+Figure 3.1: Raspberry Pi Model B
+Taken from https://sl.bing.net/eKcuUSdKaCO
+Research-grade measurement precision is offered by Atlas Scientific's EC and pH sensor kits,
+which also feature digital output interfaces that make integration easier. These sensors have
+sturdy probe designs appropriate for prolonged immersion in nutritional solutions, as well as
+automatic temperature correction. While the DHT22 sensor detects temperature to within 0.5
+degrees Celsius and relative humidity to within 2 percent, the HC-SR04 ultrasonic sensor
+measures water level with millimetre precision over the required range.
+20
+--- PAGE 32 ---
+Figure 3.2: EC Sensor
+Taken from https://sl.bing.net/3cjnvtShCS
+Figure 3.3: pH Sensor
+Taken from https://sl.bing.net/cd9t7Knfib6
+Figure 3.4: DHT22 Sensor
+Taken from https://sl.bing.net/ehuc5Ya3moK
+21
+--- PAGE 33 ---
+Figure 3.5: HC-SR04 ultrasonic sensor
+Taken from https://sl.bing.net/hFLYYQOlxQq
+With a broad dynamic range appropriate for both artificial and natural lighting settings, the
+BH1750 digital light sensor measures ambient light intensity in lux units. A 12-volt DC
+solenoid valve offers dependable on-off control of water flow for reservoir top-up, while
+peristaltic pumps give exact amounts of liquid with flow rates changeable by pulse-width
+modulation control.
+Figure 3.6: BH1750 digital light sensor
+Taken from https://sl.bing.net/eUyOkoAAZk4
+Figure 3.7: 12v DC solenoid valve
+22
+--- PAGE 34 ---
+Taken from https://sl.bing.net/dAcYHNIKm7M
+Figure 3.8: Kamoer-type peristaltic pump
+Taken from https://sl.bing.net/hy9zc4lFElM
+3.4.2 Software Tools and Libraries
+The main programming language is Python, which was chosen due to its large library
+ecosystem, readability, and robust support for data science and hardware interface applications.
+While the Adafruit Circuit Python libraries give higher-level interfaces for popular sensor
+types, the RPi.GPIO library offers low-level control of Raspberry Pi GPIO pins for sensor
+reading and actuator control.
+Figure 3.9: Python
+Taken from https://sl.bing.net/gQeT7KZA8CO
+While XGBoost implements the gradient boosting technique chosen for EC prediction, the
+scikit-learn library offers tools for data pre-treatment, model selection, and evaluation in
+machine learning model construction. While NumPy offers effective numerical processing
+23
+--- PAGE 35 ---
+skills necessary for managing sensor data arrays, Pandas makes data management and analysis
+easier throughout both the training phase and real-time operation.
+Figure 3.10: Numpy
+Taken from https://sl.bing.net/dO33SQE3SdU
+While the SQLite database offers lightweight, server less storage for sensor data logging, the
+Matplotlib and Seaborn libraries facilitate the generation of visualizations for data analysis and
+model validation during development. With its drag-and-drop methodology and large
+collection of pre-built nodes for data visualization and user interaction, Node-RED, a flow-
+based development tool for visual programming, makes it possible to quickly create the
+dashboard interface with little coding.
+Figure 3.11: Node-RED
+Taken from https://sl.bing.net/ils7ZgHCIhw
+3.4.3 Development Environment
+As the main integrated development environment, Visual Studio Code offers syntax
+highlighting, debugging features, and Git integration for version management. Direct coding
+on the Raspberry Pi is made possible via remote development extensions, which employ a more
+potent development computer for the user interface. All code is backed up and versioned
+24
+--- PAGE 36 ---
+thanks to Git version control and GitHub hosting, which makes rollbacks easier in the event
+that problems arise during development.
+End-to-end system tests, which confirm full workflows from sensor reading to control action,
+integration tests for module interfaces, and unit tests for particular functions are used in testing.
+Test fixtures, parameterized testing, and coverage analysis are all supported by the pytest
+framework, which offers a strong testing infrastructure.
+Figure 3.12: VS Code
+Taken from https://sl.bing.net/kpC05SKdTZk
+3.5 Project requirements and design considerations:
+3.5.1 Functional Requirements
+The system must fulfil certain essential functional requirements to achieve the study objectives.
+First, the system must properly measure EC, pH, water level, temperature, humidity, and light
+intensity at regular intervals with measurement errors within acceptable tolerances stated by
+sensor producers. Second, the system must keep EC within a goal range that adapts based on
+environmental conditions, with the machine learning model delivering predicted optimal EC
+values that the control system strives to accomplish.
+Third, the best pH range for plant nutrient availability is between 5.5 and 6.5. When
+measurements deviate from this range, pH correction solutions are automatically dosed.
+Fourth, in order to avoid reservoir depletion that could harm pumps or expose plant roots to
+air, the water level must be kept above a minimal threshold through automated top-up. Fifth,
+25
+--- PAGE 37 ---
+in order to facilitate analysis and model retraining, all sensor data must be recorded to persistent
+storage at fifteen-minute intervals. Historical data must be kept for at least one growing cycle.
+Sixth, the Node-RED dashboard must enable manual override of automatic control when
+required for maintenance or troubleshooting, show historical trends through time-series charts,
+display current system status, including active dosing operations, and provide real-time
+visualization of all sensor readings. Seventh, before they have a major effect on plant health,
+the diagnostic module must identify and notify users of sensor anomalies, calibration drift,
+unexpected system behaviour and possible growth issues.
+3.5.2 Non-Functional Requirements
+The system must fulfil a number of non-functional requirements in addition to its functional
+capabilities to guarantee its dependability and practical usefulness. Because the system is built
+to run continuously for weeks without the need for human intervention or system crashes,
+reliability is crucial. Robust error handling, graceful degradation when components
+malfunction, and automatic recovery from transitory faults like brief sensor communication
+failures are all necessary for this.
+In order to ensure that hazardous circumstances are promptly remedied, performance criteria
+include response times of less than one minute from sensor reading to control action initiation
+for crucial parameters like pH, to prevent a major lag in the control loop, the machine learning
+model inference must be finished. Asynchronous database writes that do not obstruct the
+primary control loop are necessary to ensure that data logging activities do not impede real-
+time control.
+The Node-RED dashboard must be easy to use for non-technical users, with clear labelling,
+logical information structure, and explicit controls for manual operations, according to usability
+principles. The system should deliver useful alerts and diagnostic messages so that users can
+comprehend issues and take appropriate action.
+Code must be well-documented with clear comments that explain complicated algorithms, have
+modular architecture that permits updating or replacing individual components without
+affecting other parts of the system and log system operations thoroughly to aid in
+troubleshooting, according to maintainability requirements. The hardware design must make
+it simple to replace and calibrate sensors without disassembling the device.
+26
+--- PAGE 38 ---
+Although the current prototype only controls one reservoir, scalability considerations recognize
+that the architecture should enable extension to numerous reservoirs or more sensors and
+actuators with minimum redesign. The research platform can be modified for upcoming studies
+or commercial development thanks to its versatility.
+3.5.3 Security and Safety Considerations
+Potential hazards related to networked IoT devices are addressed by security measures. With
+login and password protection for the web interface, the Node-RED dashboard interface uses
+authentication to stop unwanted access. By default, network connectivity is limited to the local
+network.
+Preventing detrimental control measures that can harm plants or equipment is the main goal of
+safety considerations. To avoid nutrient overconcentration or drastic pH changes that could
+shock plants, the control algorithm applies maximum dosing restrictions. Fail-safe methods
+make ensuring that the system goes into a safe state where no control actions are made until
+the issue is fixed if sensors malfunction or give clearly incorrect readings. The adoption of
+suitable power supply with overcurrent protection, appropriate isolation between high and low
+voltage circuits, and weatherproof enclosures for all electronic components all contribute to
+electrical safety.
+3.6 Validation and Testing Strategy
+Several techniques are used in the validation process to thoroughly evaluate system
+performance. Functional testing, such as sensor accuracy validation through comparison with
+calibrated reference instruments, actuator precision testing by measuring actual volumes
+delivered versus commanded volumes, and communication reliability testing through extended
+operation under various conditions, ensures that every component functions in accordance with
+specifications.
+With special attention to the handoff between the machine learning prediction module and the
+control execution module, the correct sequencing of control actions when multiple adjustments
+are required simultaneously, and the proper operation of the diagnostic module in detecting
+various anomaly scenarios, integration testing guarantees that modules function properly
+together.
+Through controlled studies, performance evaluation contrasts the intelligent hybrid system
+with a baseline static set point control system. The same plant species is grown under the same
+27
+--- PAGE 39 ---
+initial conditions. Plant growth metrics including leaf count, plant height, and fresh weight at
+harvest are measured, as are the total amount of water and fertilizer solution used, the frequency
+and amplitude of pH variations, and the frequency of necessary manual interventions.To
+ascertain whether observed differences are statistically significant, statistical analysis of the
+gathered metrics employs suitable tests.
+3.7 Chapter conclusion:
+The research strategy and technological techniques used in this study have been thoroughly
+described in this methodology chapter. The intelligent hydroponic system's iterative creation
+and evaluation are appropriately structured by the Design Science Research framework and its
+methodical implementation. While the software architecture offers modularity,
+maintainability, and extension, the hardware integration method guarantees accurate actuator
+control and dependable sensor data gathering. The hybrid control algorithm achieves
+intelligent, adaptive nutrition management by combining the advantages of machine learning
+and rule-based logic. The resulting system satisfies both functional and non-functional
+requirements required for practical deployment thanks to the thorough requirements analysis
+and design considerations.
+28
+--- PAGE 40 ---
+4 References
+Ahamed, M.S. et al. (2025) “A comprehensive review of advances in sensing and monitoring
+technologies for precision hydroponic cultivation,” Computers and Electronics in Agriculture,
+237, p. 110601. Available at: https://doi.org/10.1016/j.compag.2025.110601.
+Bharathy, G.T., Tamilselvi, T. and Kavitha, G. (2025) “Hydroponics automation system using
+raspberry PI,” in. INTERNATIONAL CONFERENCE ON MODELLING STRATEGIES IN
+MATHEMATICS: ICMSM 2024, Coimbatore, India, p. 060022. Available at:
+https://doi.org/10.1063/5.0275739.
+Bouarroudj, K., Babaa, F. and Touil, A. (2025) “IoT-based monitoring and control for
+optimized plant growth in smart greenhouses using soil and hydroponic systems,” Internet of
+Things, 33, p. 101710. Available at: https://doi.org/10.1016/j.iot.2025.101710.
+Cai, Y. et al. (2025) “Smart Nutrient Solution Temperature Control System for Oversummering
+Lettuce Cultivation Based on Adaptive Dung Beetle Optimizer-Fuzzy PID,” Applied Sciences,
+15(10), p. 5381. Available at: https://doi.org/10.3390/app15105381.
+Catota-Ocapana, P. et al. (2025) “Smart Control Models Used for Nutrient Management in
+Hydroponic Crops: A Systematic Review,” IEEE Access, 13, pp. 13070–13087. Available at:
+https://doi.org/10.1109/ACCESS.2025.3526171.
+Diaz-Delgado, D. et al. (2025) “Optimization of Vegetable Production in Hydroculture
+Environments Using Artificial Intelligence: A Literature Review,” Sustainability, 17(7), p.
+3103. Available at: https://doi.org/10.3390/su17073103.
+Dutta, M. et al. (2025) “Internet of Things-Based Smart Precision Farming in Soilless
+Agriculture: Opportunities and Challenges for Global Food Security,” IEEE Access, 13, pp.
+34238–34268. Available at: https://doi.org/10.1109/ACCESS.2025.3540317.
+Hevner et al. (2004) “Design Science in Information Systems Research,” MIS Quarterly, 28(1),
+p. 75. Available at: https://doi.org/10.2307/25148625.
+Huang, J.J., Li, D. and Zhou, W. (2025) “Disinfection Technologies Applied in Indoor
+Hydroponic System,” in D. Li (ed.) Antimicrobial Strategies in the Food System: Updates,
+Opportunities, Challenges. Cham: Springer Nature Switzerland, pp. 307–329. Available at:
+https://doi.org/10.1007/978-3-031-95056-8_9.
+29
+--- PAGE 41 ---
+Liu, J. et al. (2025) “Programmable genome engineering and gene modifications for plant
+biodesign,” Plant Communications, 6(8), p. 101427. Available at:
+https://doi.org/10.1016/j.xplc.2025.101427.
+Malbog, M.A.F. et al. (2020) “LPG Leakage and Flame Detection with SMS Notification and
+Alarm System: Rule-Based Method,” in 2020 11th IEEE Control and System Graduate
+Research Colloquium (ICSGRC). 2020 11th IEEE Control and System Graduate Research
+Colloquium (ICSGRC), Shah Alam, Malaysia: IEEE, pp. 323–327. Available at:
+https://doi.org/10.1109/ICSGRC49013.2020.9232494.
+Mowla, Md.N. et al. (2023) “Internet of Things and Wireless Sensor Networks for Smart
+Agriculture Applications: A Survey,” IEEE Access, 11, pp. 145813–145852. Available at:
+https://doi.org/10.1109/ACCESS.2023.3346299.
+Taha, M.F. et al. (2024) “Deep Learning-Enabled Dynamic Model for Nutrient Status Detection
+of Aquaponically Grown Plants,” Agronomy, 14(10), p. 2290. Available at:
+https://doi.org/10.3390/agronomy14102290.
+Tatas, K. et al. (2022) “Reliable IoT-Based Monitoring and Control of Hydroponic Systems,”
+Technologies, 10(1), p. 26. Available at: https://doi.org/10.3390/technologies10010026.
+30

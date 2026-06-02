@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 4 Diagrams – Intelligent Autonomous Hydroponic System</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --primary: #1a3a5c;
+    --accent: #2e7d32;
+    --accent2: #1565c0;
+    --light-bg: #f4f6f9;
+    --border: #c8d6e5;
+    --text: #1c2b3a;
+    --muted: #5a7080;
+    --white: #ffffff;
+    --shadow: 0 2px 12px rgba(26,58,92,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--light-bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  header {
+    background: var(--primary);
+    color: white;
+    padding: 36px 48px 28px;
+    border-bottom: 4px solid var(--accent);
+  }
+  header h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.5px; }
+  header p { margin-top: 6px; color: #a8c4d8; font-size: 0.9rem; }
+
+  nav {
+    background: #0f2a42;
+    padding: 0 48px;
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  nav a {
+    color: #a8c4d8;
+    text-decoration: none;
+    font-size: 0.78rem;
+    padding: 10px 14px;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+  nav a:hover { color: white; border-bottom-color: var(--accent); }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  .diagram-section {
+    background: white;
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    margin-bottom: 48px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .diagram-header {
+    background: linear-gradient(135deg, var(--primary) 0%, #2a5080 100%);
+    color: white;
+    padding: 18px 28px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .diagram-header .fig-badge {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 6px;
+    padding: 4px 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+  .diagram-header h2 { font-size: 1.0rem; font-weight: 600; }
+  .diagram-header p { font-size: 0.8rem; color: rgba(255,255,255,0.7); margin-top: 3px; }
+
+  .diagram-body {
+    padding: 32px 28px;
+    overflow-x: auto;
+  }
+
+  .mermaid {
+    display: flex;
+    justify-content: center;
+  }
+
+  /* ── SVG shared styles ── */
+  .diagram-svg {
+    display: block;
+    margin: 0 auto;
+    max-width: 100%;
+  }
+
+  /* Print */
+  @media print {
+    header, nav { display: none; }
+    main { padding: 0; max-width: 100%; }
+    .diagram-section { break-inside: avoid; box-shadow: none; margin-bottom: 32px; page-break-inside: avoid; }
+    .diagram-header { background: #1a3a5c !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Chapter 4: Analysis &amp; Design — System Diagrams</h1>
+  <p>Intelligent Hybrid Autonomous Hydroponic System &nbsp;|&nbsp; Figures 4.1 – 4.8</p>
+</header>
+
+<nav>
+  <a href="#fig41">4.1 Use Case</a>
+  <a href="#fig42">4.2 Sequence</a>
+  <a href="#fig43">4.3 Context</a>
+  <a href="#fig44">4.4 Architecture</a>
+  <a href="#fig45">4.5 Physical</a>
+  <a href="#fig46">4.6 ER Diagram</a>
+  <a href="#fig47">4.7 Menu Structure</a>
+  <a href="#fig48">4.8 Activity</a>
+</nav>
+
+<main>
+
+<!-- ══════════════════════════════════════════════════════════════
+     FIGURE 4.1 — USE CASE DIAGRAM
+     ══════════════════════════════════════════════════════════════ -->
+<section class="diagram-section" id="fig41">
+  <div class="diagram-header">
+    <div class="fig-badge">FIGURE 4.1</div>
+    <div>
+      <h2>Use Case Diagram</h2>
+      <p>Actors and system use cases for the autonomous hydroponic system</p>
+    </div>
+  </div>
+  <div class="diagram-body">
+    <svg class="diagram-svg" viewBox="0 0 960 700" xmlns="http://www.w3.org/2000/svg" style="font-family:'Inter',sans-serif;">
+      <!-- System boundary -->
+      <rect x="180" y="20" width="620" height="650" rx="12" fill="#f0f6ff" stroke="#1a3a5c" stroke-width="2.5"/>
+      <text x="490" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="#1a3a5c" letter-spacing="1">AUTONOMOUS HYDROPONIC SYSTEM</text>
+      <text x="490" y="64" text-anchor="middle" font-size="11" fill="#5a7080">System Boundary</text>
+
+      <!-- ── Use Cases (ellipses) ── left column -->
+      <!-- UC1 Monitor -->
+      <ellipse cx="340" cy="130" rx="100" ry="26" fill="#dbeafe" stroke="#1565c0" stroke-width="1.8"/>
+      <text x="340" y="127" text-anchor="middle" font-size="11" font-weight="600" fill="#1a3a5c">UC1: Monitor</text>
+      <text x="340" y="141" text-anchor="middle" font-size="10" fill="#1a3a5c">System Status</text>
+
+      <!-- UC3 Manual Control -->
+      <ellipse cx="340" cy="230" rx="100" ry="26" fill="#dbeafe" stroke="#1565c0" stroke-width="1.8"/>
+      <text x="340" y="227" text-anchor="middle" font-size="11" font-weight="600" fill="#1a3a5c">UC3: Manually</text>
+      <text x="340" y="241" text-anchor="middle" font-size="10" fill="#1a3a5c">Control Actuators</text>
+
+      <!-- UC5 Calibrate -->
+      <ellipse cx="340" cy="330" rx="100" ry="26" fill="#fef9c3" stroke="#b45309" stroke-width="1.8"/>
+      <text x="340" y="327" text-anchor="middle" font-size="11" font-weight="600" fill="#1a3a5c">UC5: Calibrate</text>
+      <text x="340" y="341" text-anchor="middle" font-size="10" fill="#1a3a5c">Sensors</text>
+
+      <!-- UC6 Refill -->
+      <ellipse cx="340" cy="420" rx="100" ry="26" fill="#fef9c3" stroke="#b45309" stroke-width="1.8"/>
+      <text x="340" y="417" text-anchor="middle" font-size="11" font-weight="600" fill="#1a3a5c">UC6: Refill</text>
+      <text x="340" y="431" text-anchor="middle" font-size="10" fill="#1a3a5c">Nutrient Reservoir</text>
+
+      <!-- Right column -->
+      <!-- UC2 View Historical -->
+      <ellipse cx="640" cy="130" rx="100" ry="26" fill="#dbeafe" stroke="#1565c0" stroke-width="1.8"/>
+      <text x="640" y="127" text-anchor="middle" font-size="11" font-weight="600" fill="#1a3a5c">UC2: View</text>
+      <text x="640" y="141" text-anchor="middle" font-size="10" fill="#1a3a5c">Historical Trends</text>
+
+      <!-- UC4 Receive Alerts -->
+      <ellipse cx="640" cy="230" rx="100" ry="26" fill="#dbeafe" stroke="#1565c0" stroke-width="1.8"/>
+      <text x="640" y="227" text-anchor="middle" font-size="11" font-weight="600" fill="#1a3a5c">UC4: Receive</text>
+      <text x="640" y="241" text-anchor="middle" font-size="10" fill="#1a3a5c">System Alerts</text>
+
+      <!-- UC7 Acquire Data -->
+      <ellipse cx="490" cy="480" rx="100" ry="26" fill="#dcfce7" stroke="#2e7d32" stroke-width="1.8"/>
+      <text x="490" y="477" text-anchor="middle" font-size="11" font-weight="600" fill="#1a3a5c">UC7: Acquire</text>
+      <text x="490" y="491" text-anchor="middle" font-size="10" fill="#1a3a5c">Sensor Data</text>
+
+      <!-- UC8 Execute Control -->
+      <ellipse cx="340" cy="560" rx="100" ry="26" fill="#dcfce7" stroke="#2e7d32" stroke-width="1.8"/>
+      <text x="340" y="557" text-anchor="middle" font-size="11" font-weight="600" fill="#1a3a5c">UC8: Execute</text>
+      <text x="340" y="571" text-anchor="middle" font-size="10" fill="#1a3a5c">Control Logic</text>
+
+      <!-- UC9 Dosing -->
+      <ellipse cx="490" cy="560" rx="100" ry="26" fill="#dcfce7" stroke="#2e7d32" stroke-width="1.8"/>
+      <text x="490" y="557" text-anchor="middle" font-size="11" font-weight="600" fill="#1a3a5c">UC9: Perform</text>
+      <text x="490" y="571" text-anchor="middle" font-size="10" fill="#1a3a5c">Dosing Operations</text>
+
+      <!-- UC10 Water Top-up -->
+      <ellipse cx="640" cy="480" rx="100" ry="26" fill="#dcfce7" stroke="#2e7d32" stroke-width="1.8"/>
+      <text x="640" y="477" text-anchor="middle" font-size="11" font-weight="600" fill="#1a3a5c">UC10: Top-up</text>
+      <text x="640" y="491" text-anchor="middle" font-size="10" fill="#1a3a5c">Water Reservoir</text>
+
+      <!-- UC11 Log Data -->
+      <ellipse cx="640" cy="560" rx="100" ry="26" fill="#dcfce7" stroke="#2e7d32" stroke-width="1.8"/>
+      <text x="640" y="557" text-anchor="middle" font-size="11" font-weight="600" fill="#1a3a5c">UC11: Log</text>
+      <text x="640" y="571" text-anchor="middle" font-size="10" fill="#1a3a5c">System Data</text>
+
+      <!-- UC12 Detect Anomalies -->
+      <ellipse cx="490" cy="635" rx="100" ry="26" fill="#dcfce7" stroke="#2e7d32" stroke-width="1.8"/>
+      <text x="490" y="632" text-anchor="middle" font-size="11" font-weight="600" fill="#1a3a5c">UC12: Detect</text>
+      <text x="490" y="646" text-anchor="middle" font-size="10" fill="#1a3a5c">Anomalies</text>
+
+      <!-- ── ACTORS ── -->
+      <!-- Grower (left) -->
+      <g transform="translate(60,120)">
+        <circle cx="0" cy="-30" r="14" fill="#1a3a5c" stroke="#1a3a5c"/>
+        <line x1="0" y1="-16" x2="0" y2="20" stroke="#1a3a5c" stroke-width="2.5"/>
+        <line x1="-20" y1="0" x2="20" y2="0" stroke="#1a3a5c" stroke-width="2.5"/>
+        <line x1="0" y1="20" x2="-15" y2="45" stroke="#1a3a5c" stroke-width="2.5"/>
+        <line x1="0" y1="20" x2="15" y2="45" stroke="#1a3a5c" stroke-width="2.5"/>
+        <text x="0" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="#1a3a5c">Grower</text>
+      </g>
+
+      <!-- Admin (left, lower) -->
+      <g transform="translate(60,360)">
+        <circle cx="0" cy="-30" r="14" fill="#b45309" stroke="#b45309"/>
+        <line x1="0" y1="-16" x2="0" y2="20" stroke="#b45309" stroke-width="2.5"/>
+        <line x1="-20" y1="0" x2="20" y2="0" stroke="#b45309" stroke-width="2.5"/>
+        <line x1="0" y1="20" x2="-15" y2="45" stroke="#b45309" stroke-width="2.5"/>
+        <line x1="0" y1="20" x2="15" y2="45" stroke="#b45309" stroke-width="2.5"/>
+        <text x="0" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">Admin</text>
+      </g>
+
+      <!-- System (right) -->
+      <g transform="translate(878,510)">
+        <circle cx="0" cy="-30" r="14" fill="#2e7d32" stroke="#2e7d32"/>
+        <line x1="0" y1="-16" x2="0" y2="20" stroke="#2e7d32" stroke-width="2.5"/>
+        <line x1="-20" y1="0" x2="20" y2="0" stroke="#2e7d32" stroke-width="2.5"/>
+        <line x1="0" y1="20" x2="-15" y2="45" stroke="#2e7d32" stroke-width="2.5"/>
+        <line x1="0" y1="20" x2="15" y2="45" stroke="#2e7d32" stroke-width="2.5"/>
+        <text x="0" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">System</text>
+        <text x="0" y="79" text-anchor="middle" font-size="10" fill="#2e7d32">(Automated)</text>
+      </g>
+
+      <!-- ── Association lines: Grower → use cases ── -->
+      <line x1="74" y1="100" x2="240" y2="130" stroke="#1a3a5c" stroke-width="1.4"/>
+      <line x1="74" y1="100" x2="240" y2="130" stroke="#1a3a5c" stroke-width="1.4"/>
+      <line x1="74" y1="108" x2="240" y2="230" stroke="#1a3a5c" stroke-width="1.4"/>
+      <line x1="74" y1="108" x2="540" y2="130" stroke="#1a3a5c" stroke-width="1.4"/>
+      <line x1="74" y1="115" x2="540" y2="230" stroke="#1a3a5c" stroke-width="1.4"/>
+
+      <!-- Admin → use cases -->
+      <line x1="74" y1="344" x2="240" y2="330" stroke="#b45309" stroke-width="1.4"/>
+      <line x1="74" y1="352" x2="240" y2="420" stroke="#b45309" stroke-width="1.4"/>
+
+      <!-- System → use cases -->
+      <line x1="878" y1="492" x2="740" y2="480" stroke="#2e7d32" stroke-width="1.4"/>
+      <line x1="878" y1="498" x2="590" y2="480" stroke="#2e7d32" stroke-width="1.4"/>
+      <line x1="878" y1="504" x2="740" y2="560" stroke="#2e7d32" stroke-width="1.4"/>
+      <line x1="878" y1="504" x2="590" y2="560" stroke="#2e7d32" stroke-width="1.4"/>
+      <line x1="878" y1="510" x2="440" y2="560" stroke="#2e7d32" stroke-width="1.4"/>
+      <line x1="878" y1="512" x2="590" y2="635" stroke="#2e7d32" stroke-width="1.4"/>
+
+      <!-- Legend -->
+      <rect x="192" y="390" width="180" height="72" rx="6" fill="white" stroke="#c8d6e5" stroke-width="1"/>
+      <text x="282" y="408" text-anchor="middle" font-size="10" font-weight="700" fill="#1a3a5c">LEGEND</text>
+      <ellipse cx="212" cy="424" rx="14" ry="8" fill="#dbeafe" stroke="#1565c0" stroke-width="1.2"/>
+      <text x="232" y="428" font-size="9" fill="#333">Grower / Admin use case</text>
+      <ellipse cx="212" cy="444" rx="14" ry="8" fill="#dcfce7" stroke="#2e7d32" stroke-width="1.2"/>
+      <text x="232" y="448" font-size="9" fill="#333">System (automated) use case</text>
+      <ellipse cx="212" cy="455" rx="14" ry="8" fill="#fef9c3" stroke="#b45309" stroke-width="1.2"/>
+      <text x="232" y="459" font-size="9" fill="#333">Admin use case</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     FIGURE 4.2 — SEQUENCE DIAGRAM
+     ══════════════════════════════════════════════════════════════ -->
+<section class="diagram-section" id="fig42">
+  <div class="diagram-header">
+    <div class="fig-badge">FIGURE 4.2</div>
+    <div>
+      <h2>Sequence Diagram – Normal Control Loop</h2>
+      <p>Primary 15-minute control loop — message flow between system modules</p>
+    </div>
+  </div>
+  <div class="diagram-body">
+    <div class="mermaid">
+sequenceDiagram
+    participant T as ⏱️ Timer
+    participant S as SensorMod
+    participant V as DataValid
+    participant D as Database
+    participant Di as DiagMod
+    participant C as ControlLogic
+    participant A as ActMod
+    participant Dash as Dashboard
+
+    T->>S: Trigger (every 15 min)
+    activate S
+    S->>S: Read EC, pH, temp,<br/>humidity, light, water level
+    S->>V: Raw sensor data
+    deactivate S
+
+    activate V
+    V->>V: Validate ranges
+    V->>D: Write sensor log entry
+    V->>Di: Validated sensor data
+    deactivate V
+
+    activate Di
+    Di->>Di: Check anomalies<br/>(stuck / drift / rapid change)
+
+    alt Critical anomaly detected
+        Di-->>Dash: 🔴 Critical alert
+        Di-->>C: Inhibit auto dosing
+    else Warning or no anomaly
+        Di->>C: Proceed with control
+    end
+    deactivate Di
+
+    activate C
+    C->>C: Rule-based pH evaluation
+    C->>C: XGBoost → predict optimal EC
+    C->>C: Compare current vs target
+    C->>A: Dosage command (pH/nutrient/water)
+    deactivate C
+
+    activate A
+    A->>A: Activate pump / solenoid valve
+    A->>D: Log actuation event
+    A->>Dash: Push status update
+    deactivate A
+
+    T->>T: Sleep until next interval
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     FIGURE 4.3 — CONTEXT DIAGRAM
+     ══════════════════════════════════════════════════════════════ -->
+<section class="diagram-section" id="fig43">
+  <div class="diagram-header">
+    <div class="fig-badge">FIGURE 4.3</div>
+    <div>
+      <h2>Context Diagram</h2>
+      <p>System boundary and external entity interactions</p>
+    </div>
+  </div>
+  <div class="diagram-body">
+    <svg class="diagram-svg" viewBox="0 0 880 560" xmlns="http://www.w3.org/2000/svg" style="font-family:'Inter',sans-serif;">
+      <!-- Outer entities -->
+      <!-- Grower (top) -->
+      <rect x="320" y="20" width="240" height="80" rx="10" fill="#eff6ff" stroke="#1565c0" stroke-width="2"/>
+      <text x="440" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#1a3a5c">GROWER</text>
+      <text x="440" y="69" text-anchor="middle" font-size="10" fill="#5a7080">Primary User / Operator</text>
+      <text x="440" y="84" text-anchor="middle" font-size="10" fill="#5a7080">📱 Dashboard access · Manual commands</text>
+
+      <!-- System boundary -->
+      <rect x="160" y="150" width="560" height="260" rx="14" fill="#f0f9f1" stroke="#2e7d32" stroke-width="2.5" stroke-dasharray="8,4"/>
+      <text x="440" y="178" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32" letter-spacing="1">SYSTEM BOUNDARY</text>
+
+      <!-- Raspberry Pi core box -->
+      <rect x="300" y="195" width="280" height="100" rx="8" fill="#1a3a5c" stroke="#1a3a5c"/>
+      <text x="440" y="225" text-anchor="middle" font-size="12" font-weight="700" fill="white">Raspberry Pi 4</text>
+      <text x="440" y="244" text-anchor="middle" font-size="10" fill="#a8c4d8">Hybrid Control Algorithm</text>
+      <text x="440" y="261" text-anchor="middle" font-size="10" fill="#a8c4d8">XGBoost · Rule Engine · Data Logger</text>
+      <text x="440" y="278" text-anchor="middle" font-size="10" fill="#a8c4d8">Node-RED Dashboard Server</text>
+
+      <!-- Sub-labels inside boundary -->
+      <text x="210" y="345" text-anchor="middle" font-size="10" fill="#2e7d32">Sensor signals</text>
+      <text x="210" y="358" text-anchor="middle" font-size="10" fill="#2e7d32">(EC · pH · temp · hum · light)</text>
+      <text x="670" y="345" text-anchor="middle" font-size="10" fill="#2e7d32">Actuator commands</text>
+      <text x="670" y="358" text-anchor="middle" font-size="10" fill="#2e7d32">(pumps · solenoid)</text>
+
+      <!-- External entities (bottom) -->
+      <!-- Hydroponic Environment -->
+      <rect x="40" y="460" width="200" height="80" rx="10" fill="#fef9c3" stroke="#b45309" stroke-width="2"/>
+      <text x="140" y="493" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">HYDROPONIC</text>
+      <text x="140" y="509" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">ENVIRONMENT</text>
+      <text x="140" y="525" text-anchor="middle" font-size="10" fill="#78350f">Reservoir · Plants · Grow bed</text>
+
+      <!-- Network -->
+      <rect x="340" y="460" width="200" height="80" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+      <text x="440" y="493" text-anchor="middle" font-size="12" font-weight="700" fill="#4c1d95">NETWORK</text>
+      <text x="440" y="509" text-anchor="middle" font-size="12" font-weight="700" fill="#4c1d95">(Local / Cloud)</text>
+      <text x="440" y="525" text-anchor="middle" font-size="10" fill="#5b21b6">Remote dashboard access</text>
+
+      <!-- Power Supply -->
+      <rect x="640" y="460" width="200" height="80" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+      <text x="740" y="493" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">POWER SUPPLY</text>
+      <text x="740" y="509" text-anchor="middle" font-size="10" fill="#7f1d1d">5V DC (Raspberry Pi)</text>
+      <text x="740" y="524" text-anchor="middle" font-size="10" fill="#7f1d1d">12V DC (Actuators)</text>
+
+      <!-- ── Arrows ── -->
+      <!-- Grower ↕ System -->
+      <line x1="440" y1="100" x2="440" y2="150" stroke="#1565c0" stroke-width="2" marker-end="url(#arrow-blue)" marker-start="url(#arrow-blue-r)"/>
+      <text x="460" y="132" font-size="10" fill="#1565c0">Dashboard · Commands · Alerts</text>
+
+      <!-- System ↕ Hydroponic -->
+      <line x1="300" y1="295" x2="180" y2="380" stroke="#b45309" stroke-width="1.8"/>
+      <line x1="180" y1="380" x2="140" y2="460" stroke="#b45309" stroke-width="1.8" marker-end="url(#arrow-amber)"/>
+      <line x1="140" y1="460" x2="180" y2="380" stroke="#2e7d32" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arrow-green)"/>
+      <text x="118" y="415" font-size="9" fill="#b45309">commands</text>
+      <text x="100" y="428" font-size="9" fill="#2e7d32">sensor data</text>
+
+      <!-- System → Network -->
+      <line x1="440" y1="410" x2="440" y2="460" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#arrow-purple)"/>
+      <text x="455" y="440" font-size="9" fill="#7c3aed">Web dashboard</text>
+
+      <!-- Power → System -->
+      <line x1="640" y1="500" x2="720" y2="410" stroke="#dc2626" stroke-width="1.8"/>
+      <line x1="720" y1="410" x2="720" y2="295" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+      <text x="728" y="370" font-size="9" fill="#dc2626">Power</text>
+
+      <!-- Markers -->
+      <defs>
+        <marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#1565c0"/>
+        </marker>
+        <marker id="arrow-blue-r" markerWidth="8" markerHeight="8" refX="2" refY="3" orient="auto-start-reverse">
+          <path d="M0,0 L0,6 L8,3 z" fill="#1565c0"/>
+        </marker>
+        <marker id="arrow-amber" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#b45309"/>
+        </marker>
+        <marker id="arrow-green" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#2e7d32"/>
+        </marker>
+        <marker id="arrow-purple" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#7c3aed"/>
+        </marker>
+        <marker id="arrow-red" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#dc2626"/>
+        </marker>
+        <marker id="arrow-dark" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#1a3a5c"/>
+        </marker>
+        <marker id="arrow-teal" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#0891b2"/>
+        </marker>
+      </defs>
+    </svg>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     FIGURE 4.4 — LAYERED SOFTWARE ARCHITECTURE
+     ══════════════════════════════════════════════════════════════ -->
+<section class="diagram-section" id="fig44">
+  <div class="diagram-header">
+    <div class="fig-badge">FIGURE 4.4</div>
+    <div>
+      <h2>Layered Software Architecture</h2>
+      <p>Six-layer abstraction model from hardware to user interface</p>
+    </div>
+  </div>
+  <div class="diagram-body">
+    <svg class="diagram-svg" viewBox="0 0 860 620" xmlns="http://www.w3.org/2000/svg" style="font-family:'Inter',sans-serif;">
+      <defs>
+        <marker id="arr-dark2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#374151"/>
+        </marker>
+      </defs>
+
+      <!-- Layer colours array: top=L1 Application ... bottom=HAL -->
+      <!-- L6 Application -->
+      <rect x="60" y="20" width="740" height="80" rx="8" fill="#1a3a5c"/>
+      <text x="430" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="white" letter-spacing="1">LAYER 6 — APPLICATION LAYER</text>
+      <rect x="140" y="62" width="200" height="28" rx="5" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+      <text x="240" y="81" text-anchor="middle" font-size="11" fill="white">Node-RED Dashboard</text>
+      <rect x="380" y="62" width="200" height="28" rx="5" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+      <text x="480" y="81" text-anchor="middle" font-size="11" fill="white">REST API Endpoints</text>
+      <rect x="620" y="62" width="120" height="28" rx="5" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+      <text x="680" y="81" text-anchor="middle" font-size="11" fill="white">Auth / Sessions</text>
+
+      <!-- Arrow down -->
+      <line x1="430" y1="100" x2="430" y2="118" stroke="#374151" stroke-width="2" marker-end="url(#arr-dark2)"/>
+
+      <!-- L5 Data Management -->
+      <rect x="60" y="120" width="740" height="80" rx="8" fill="#1e4976"/>
+      <text x="430" y="150" text-anchor="middle" font-size="13" font-weight="700" fill="white" letter-spacing="1">LAYER 5 — DATA MANAGEMENT LAYER</text>
+      <rect x="140" y="162" width="160" height="28" rx="5" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+      <text x="220" y="181" text-anchor="middle" font-size="11" fill="white">SQLite Database</text>
+      <rect x="330" y="162" width="160" height="28" rx="5" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+      <text x="410" y="181" text-anchor="middle" font-size="11" fill="white">Query Engine</text>
+      <rect x="520" y="162" width="220" height="28" rx="5" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+      <text x="630" y="181" text-anchor="middle" font-size="11" fill="white">Data Logger Module</text>
+
+      <!-- Arrow down -->
+      <line x1="430" y1="200" x2="430" y2="218" stroke="#374151" stroke-width="2" marker-end="url(#arr-dark2)"/>
+
+      <!-- L4 Actuation -->
+      <rect x="60" y="220" width="740" height="80" rx="8" fill="#2e5984"/>
+      <text x="430" y="250" text-anchor="middle" font-size="13" font-weight="700" fill="white" letter-spacing="1">LAYER 4 — ACTUATION LAYER</text>
+      <rect x="140" y="262" width="220" height="28" rx="5" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+      <text x="250" y="281" text-anchor="middle" font-size="11" fill="white">Relay &amp; PWM Control</text>
+      <rect x="400" y="262" width="260" height="28" rx="5" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+      <text x="530" y="281" text-anchor="middle" font-size="11" fill="white">Safety Limits &amp; Duty Cycles</text>
+
+      <!-- Arrow down -->
+      <line x1="430" y1="300" x2="430" y2="318" stroke="#374151" stroke-width="2" marker-end="url(#arr-dark2)"/>
+
+      <!-- L3 Control -->
+      <rect x="60" y="320" width="740" height="100" rx="8" fill="#1b6ca8"/>
+      <text x="430" y="350" text-anchor="middle" font-size="13" font-weight="700" fill="white" letter-spacing="1">LAYER 3 — CONTROL LAYER</text>
+      <rect x="100" y="362" width="220" height="30" rx="5" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+      <text x="210" y="378" text-anchor="middle" font-size="11" fill="white">Rule-based Logic</text>
+      <text x="210" y="390" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.7)">(pH safety, thresholds)</text>
+      <rect x="360" y="362" width="200" height="30" rx="5" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+      <text x="460" y="378" text-anchor="middle" font-size="11" fill="white">XGBoost EC Predictor</text>
+      <text x="460" y="390" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.7)">(ML model inference)</text>
+      <rect x="590" y="362" width="190" height="30" rx="5" fill="rgba(255,255,255,0.20)" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/>
+      <text x="685" y="378" text-anchor="middle" font-size="11" font-weight="600" fill="white">Decision Fusion</text>
+      <text x="685" y="390" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.7)">(hybrid output)</text>
+
+      <!-- Arrow down -->
+      <line x1="430" y1="420" x2="430" y2="438" stroke="#374151" stroke-width="2" marker-end="url(#arr-dark2)"/>
+
+      <!-- L2 Data Acquisition -->
+      <rect x="60" y="440" width="740" height="80" rx="8" fill="#0d6e6e"/>
+      <text x="430" y="470" text-anchor="middle" font-size="13" font-weight="700" fill="white" letter-spacing="1">LAYER 2 — DATA ACQUISITION LAYER</text>
+      <rect x="140" y="482" width="220" height="28" rx="5" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+      <text x="250" y="501" text-anchor="middle" font-size="11" fill="white">Scheduled Reader</text>
+      <rect x="400" y="482" width="260" height="28" rx="5" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+      <text x="530" y="501" text-anchor="middle" font-size="11" fill="white">Data Validator &amp; Spike Filter</text>
+
+      <!-- Arrow down -->
+      <line x1="430" y1="520" x2="430" y2="538" stroke="#374151" stroke-width="2" marker-end="url(#arr-dark2)"/>
+
+      <!-- L1 HAL -->
+      <rect x="60" y="540" width="740" height="72" rx="8" fill="#2e7d32"/>
+      <text x="430" y="568" text-anchor="middle" font-size="13" font-weight="700" fill="white" letter-spacing="1">LAYER 1 — HARDWARE ABSTRACTION LAYER (HAL)</text>
+      <rect x="110" y="578" width="140" height="24" rx="4" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+      <text x="180" y="594" text-anchor="middle" font-size="11" fill="white">I2C Interface</text>
+      <rect x="295" y="578" width="140" height="24" rx="4" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+      <text x="365" y="594" text-anchor="middle" font-size="11" fill="white">GPIO Interface</text>
+      <rect x="480" y="578" width="200" height="24" rx="4" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+      <text x="580" y="594" text-anchor="middle" font-size="11" fill="white">Serial Interface</text>
+
+      <!-- Cross-cutting label -->
+      <rect x="816" y="20" width="28" height="592" rx="4" fill="#7c3aed" opacity="0.85"/>
+      <text x="830" y="320" text-anchor="middle" font-size="10" font-weight="700" fill="white" transform="rotate(-90,830,320)" letter-spacing="1">CROSS-CUTTING: Logging · Configuration · Error Handling</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     FIGURE 4.5 — PHYSICAL DESIGN
+     ══════════════════════════════════════════════════════════════ -->
+<section class="diagram-section" id="fig45">
+  <div class="diagram-header">
+    <div class="fig-badge">FIGURE 4.5</div>
+    <div>
+      <h2>Physical Hardware Design</h2>
+      <p>Hardware component arrangement, wiring, and interconnections</p>
+    </div>
+  </div>
+  <div class="diagram-body">
+    <svg class="diagram-svg" viewBox="0 0 960 680" xmlns="http://www.w3.org/2000/svg" style="font-family:'Inter',sans-serif;">
+      <defs>
+        <marker id="ph-arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L7,3 z" fill="#374151"/>
+        </marker>
+        <marker id="ph-arrow-red" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L7,3 z" fill="#dc2626"/>
+        </marker>
+        <marker id="ph-arrow-blue" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L7,3 z" fill="#1565c0"/>
+        </marker>
+        <marker id="ph-arrow-green" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L7,3 z" fill="#2e7d32"/>
+        </marker>
+      </defs>
+
+      <!-- Controller Enclosure -->
+      <rect x="300" y="20" width="360" height="160" rx="10" fill="#eff6ff" stroke="#1565c0" stroke-width="2.5"/>
+      <text x="480" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="#1565c0" letter-spacing="1">CONTROLLER ENCLOSURE</text>
+
+      <!-- RPi box -->
+      <rect x="320" y="55" width="140" height="100" rx="7" fill="#1a3a5c"/>
+      <text x="390" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="white">Raspberry Pi 4</text>
+      <text x="390" y="107" text-anchor="middle" font-size="9" fill="#a8c4d8">5V / 4GB RAM</text>
+      <text x="390" y="122" text-anchor="middle" font-size="9" fill="#a8c4d8">GPIO · I2C · USB</text>
+      <text x="390" y="137" text-anchor="middle" font-size="9" fill="#a8c4d8">MicroSD 32GB</text>
+
+      <!-- Relay module -->
+      <rect x="490" y="55" width="140" height="100" rx="7" fill="#374151"/>
+      <text x="560" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="white">4-Ch Relay</text>
+      <text x="560" y="107" text-anchor="middle" font-size="11" font-weight="700" fill="white">Module</text>
+      <text x="560" y="124" text-anchor="middle" font-size="9" fill="#d1d5db">12V switching</text>
+      <text x="560" y="139" text-anchor="middle" font-size="9" fill="#d1d5db">GPIO control</text>
+
+      <!-- GPIO connection -->
+      <line x1="460" y1="105" x2="490" y2="105" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="4,2"/>
+      <text x="475" y="99" text-anchor="middle" font-size="8" fill="#b45309">GPIO</text>
+
+      <!-- Power dist in enclosure -->
+      <rect x="320" y="168" width="310" height="6" rx="3" fill="#dc2626" opacity="0.7"/>
+      <text x="480" y="185" text-anchor="middle" font-size="9" fill="#dc2626">Power Distribution  (5V → Pi · 12V → Relays)</text>
+
+      <!-- ── SENSORS (bottom left area) ── -->
+      <!-- EC Probe -->
+      <rect x="30" y="320" width="130" height="70" rx="7" fill="#dbeafe" stroke="#1565c0" stroke-width="1.8"/>
+      <text x="95" y="348" text-anchor="middle" font-size="11" font-weight="700" fill="#1a3a5c">EC Probe</text>
+      <text x="95" y="364" text-anchor="middle" font-size="9" fill="#374151">Atlas Scientific</text>
+      <text x="95" y="378" text-anchor="middle" font-size="9" fill="#374151">I2C · Submerged</text>
+
+      <!-- pH Probe -->
+      <rect x="180" y="320" width="130" height="70" rx="7" fill="#dbeafe" stroke="#1565c0" stroke-width="1.8"/>
+      <text x="245" y="348" text-anchor="middle" font-size="11" font-weight="700" fill="#1a3a5c">pH Probe</text>
+      <text x="245" y="364" text-anchor="middle" font-size="9" fill="#374151">Atlas Scientific</text>
+      <text x="245" y="378" text-anchor="middle" font-size="9" fill="#374151">I2C · Submerged</text>
+
+      <!-- DHT22 -->
+      <rect x="30" y="420" width="130" height="70" rx="7" fill="#f0fdf4" stroke="#2e7d32" stroke-width="1.8"/>
+      <text x="95" y="448" text-anchor="middle" font-size="11" font-weight="700" fill="#1a3a5c">DHT22</text>
+      <text x="95" y="464" text-anchor="middle" font-size="9" fill="#374151">Temp / Humidity</text>
+      <text x="95" y="478" text-anchor="middle" font-size="9" fill="#374151">GPIO · Plant canopy</text>
+
+      <!-- HC-SR04 -->
+      <rect x="180" y="420" width="130" height="70" rx="7" fill="#f0fdf4" stroke="#2e7d32" stroke-width="1.8"/>
+      <text x="245" y="448" text-anchor="middle" font-size="11" font-weight="700" fill="#1a3a5c">HC-SR04</text>
+      <text x="245" y="464" text-anchor="middle" font-size="9" fill="#374151">Water Level</text>
+      <text x="245" y="478" text-anchor="middle" font-size="9" fill="#374151">Ultrasonic · GPIO</text>
+
+      <!-- BH1750 -->
+      <rect x="105" y="520" width="130" height="70" rx="7" fill="#f0fdf4" stroke="#2e7d32" stroke-width="1.8"/>
+      <text x="170" y="548" text-anchor="middle" font-size="11" font-weight="700" fill="#1a3a5c">BH1750</text>
+      <text x="170" y="564" text-anchor="middle" font-size="9" fill="#374151">Light Intensity</text>
+      <text x="170" y="578" text-anchor="middle" font-size="9" fill="#374151">I2C · Canopy height</text>
+
+      <!-- ── ACTUATORS (bottom right) ── -->
+      <!-- Nutrient Pump -->
+      <rect x="620" y="300" width="140" height="70" rx="7" fill="#fef9c3" stroke="#b45309" stroke-width="1.8"/>
+      <text x="690" y="327" text-anchor="middle" font-size="11" font-weight="700" fill="#1a3a5c">Peristaltic Pump</text>
+      <text x="690" y="344" text-anchor="middle" font-size="10" font-weight="600" fill="#b45309">Nutrient</text>
+      <text x="690" y="360" text-anchor="middle" font-size="9" fill="#374151">12V · Relay Ch.1</text>
+
+      <!-- pH Up Pump -->
+      <rect x="780" y="300" width="140" height="70" rx="7" fill="#fef9c3" stroke="#b45309" stroke-width="1.8"/>
+      <text x="850" y="327" text-anchor="middle" font-size="11" font-weight="700" fill="#1a3a5c">Peristaltic Pump</text>
+      <text x="850" y="344" text-anchor="middle" font-size="10" font-weight="600" fill="#2e7d32">pH Up</text>
+      <text x="850" y="360" text-anchor="middle" font-size="9" fill="#374151">12V · Relay Ch.2</text>
+
+      <!-- pH Down Pump -->
+      <rect x="620" y="400" width="140" height="70" rx="7" fill="#fef9c3" stroke="#b45309" stroke-width="1.8"/>
+      <text x="690" y="427" text-anchor="middle" font-size="11" font-weight="700" fill="#1a3a5c">Peristaltic Pump</text>
+      <text x="690" y="444" text-anchor="middle" font-size="10" font-weight="600" fill="#dc2626">pH Down</text>
+      <text x="690" y="460" text-anchor="middle" font-size="9" fill="#374151">12V · Relay Ch.3</text>
+
+      <!-- Solenoid Valve -->
+      <rect x="780" y="400" width="140" height="70" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+      <text x="850" y="427" text-anchor="middle" font-size="11" font-weight="700" fill="#1a3a5c">Solenoid Valve</text>
+      <text x="850" y="444" text-anchor="middle" font-size="10" font-weight="600" fill="#1565c0">Water Top-up</text>
+      <text x="850" y="460" text-anchor="middle" font-size="9" fill="#374151">12V · Relay Ch.4</text>
+
+      <!-- Reservoir -->
+      <rect x="620" y="520" width="300" height="70" rx="7" fill="#e0f2fe" stroke="#0891b2" stroke-width="2"/>
+      <text x="770" y="547" text-anchor="middle" font-size="12" font-weight="700" fill="#0c4a6e">DWC Reservoir</text>
+      <text x="770" y="564" text-anchor="middle" font-size="10" fill="#0369a1">Lettuce grow bed · Nutrient solution</text>
+      <text x="770" y="578" text-anchor="middle" font-size="9" fill="#0369a1">EC probe · pH probe · HC-SR04 submerged</text>
+
+      <!-- ── WIRING LINES ── -->
+      <!-- Pi to sensors via I2C bus -->
+      <line x1="390" y1="180" x2="390" y2="280" stroke="#1565c0" stroke-width="1.5" stroke-dasharray="5,3"/>
+      <line x1="390" y1="280" x2="95" y2="280" stroke="#1565c0" stroke-width="1.5" stroke-dasharray="5,3"/>
+      <line x1="95" y1="280" x2="95" y2="320" stroke="#1565c0" stroke-width="1.5" marker-end="url(#ph-arrow-blue)"/>
+      <line x1="245" y1="280" x2="245" y2="320" stroke="#1565c0" stroke-width="1.5" marker-end="url(#ph-arrow-blue)"/>
+      <line x1="170" y1="280" x2="170" y2="520" stroke="#2e7d32" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#ph-arrow-green)"/>
+      <!-- GPIO lines -->
+      <line x1="95" y1="280" x2="95" y2="420" stroke="#2e7d32" stroke-width="1.5" marker-end="url(#ph-arrow-green)"/>
+      <line x1="245" y1="280" x2="245" y2="420" stroke="#2e7d32" stroke-width="1.5" marker-end="url(#ph-arrow-green)"/>
+
+      <!-- Relay to actuators -->
+      <line x1="560" y1="155" x2="560" y2="270" stroke="#dc2626" stroke-width="1.8"/>
+      <line x1="560" y1="270" x2="690" y2="270" stroke="#dc2626" stroke-width="1.8"/>
+      <line x1="690" y1="270" x2="690" y2="300" stroke="#dc2626" stroke-width="1.8" marker-end="url(#ph-arrow-red)"/>
+      <line x1="770" y1="270" x2="770" y2="300" stroke="#dc2626" stroke-width="1.8" marker-end="url(#ph-arrow-red)"/>
+      <line x1="850" y1="270" x2="850" y2="300" stroke="#dc2626" stroke-width="1.8" marker-end="url(#ph-arrow-red)"/>
+      <line x1="850" y1="370" x2="850" y2="400" stroke="#dc2626" stroke-width="1.8" marker-end="url(#ph-arrow-red)"/>
+      <line x1="690" y1="370" x2="690" y2="400" stroke="#dc2626" stroke-width="1.8" marker-end="url(#ph-arrow-red)"/>
+
+      <!-- Actuators to reservoir -->
+      <line x1="690" y1="470" x2="690" y2="520" stroke="#0891b2" stroke-width="1.8" marker-end="url(#ph-arrow)"/>
+      <line x1="850" y1="470" x2="850" y2="520" stroke="#0891b2" stroke-width="1.8" marker-end="url(#ph-arrow)"/>
+
+      <!-- Legend -->
+      <rect x="330" y="620" width="300" height="54" rx="6" fill="#f8fafc" stroke="#c8d6e5" stroke-width="1"/>
+      <line x1="345" y1="636" x2="375" y2="636" stroke="#1565c0" stroke-width="2" stroke-dasharray="5,3"/>
+      <text x="382" y="640" font-size="10" fill="#333">I2C / GPIO signal wire</text>
+      <line x1="345" y1="655" x2="375" y2="655" stroke="#dc2626" stroke-width="2"/>
+      <text x="382" y="659" font-size="10" fill="#333">12V power / relay switching</text>
+      <line x1="510" y1="636" x2="540" y2="636" stroke="#0891b2" stroke-width="2"/>
+      <text x="547" y="640" font-size="10" fill="#333">Fluid / dosing path</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     FIGURE 4.6 — DATABASE ER DIAGRAM
+     ══════════════════════════════════════════════════════════════ -->
+<section class="diagram-section" id="fig46">
+  <div class="diagram-header">
+    <div class="fig-badge">FIGURE 4.6</div>
+    <div>
+      <h2>Entity-Relationship Diagram – SQLite Database</h2>
+      <p>Table schema and relationships for the system data store</p>
+    </div>
+  </div>
+  <div class="diagram-body">
+    <div class="mermaid">
+erDiagram
+    SENSOR_READINGS {
+        int id PK "Auto-increment"
+        datetime timestamp "Reading time"
+        real ec "mS/cm"
+        real ph "pH value"
+        real temperature "°C"
+        real humidity "% RH"
+        real light_intensity "lux"
+        real water_level "mm"
+    }
+
+    ACTUATION_EVENTS {
+        int id PK "Auto-increment"
+        datetime timestamp "Event time"
+        text actuator_id "nutrient · pH_up · pH_down · water"
+        int duration_seconds "Pulse duration"
+        text command_source "Auto or Manual"
+    }
+
+    ANOMALY_LOG {
+        int id PK "Auto-increment"
+        datetime timestamp "Detection time"
+        text anomaly_type "stuck_sensor · rapid_drift · cal_drift"
+        text severity "Warning or Critical"
+        text description "Detailed message"
+        boolean acknowledged "User confirmed"
+    }
+
+    CALIBRATION_RECORDS {
+        int id PK "Auto-increment"
+        datetime timestamp "Calibration time"
+        text sensor_type "EC · pH · etc."
+        text calibration_values "JSON key-value pairs"
+        text operator "Technician name"
+    }
+
+    SENSOR_READINGS ||--o{ ACTUATION_EVENTS : "triggers"
+    SENSOR_READINGS ||--o{ ANOMALY_LOG : "generates"
+    ANOMALY_LOG ||--o{ CALIBRATION_RECORDS : "recommends"
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     FIGURE 4.7 — MENU STRUCTURE / DASHBOARD HIERARCHY
+     ══════════════════════════════════════════════════════════════ -->
+<section class="diagram-section" id="fig47">
+  <div class="diagram-header">
+    <div class="fig-badge">FIGURE 4.7</div>
+    <div>
+      <h2>Dashboard Menu Hierarchy – Node-RED</h2>
+      <p>Navigation structure and page organisation of the web dashboard</p>
+    </div>
+  </div>
+  <div class="diagram-body">
+    <div class="mermaid">
+graph TD
+    Root["🌿 HydroControl Pro\nMain Dashboard"]:::root
+
+    Root --> D["📊 DASHBOARD\n(Home)"]:::nav
+    Root --> H["📈 HISTORICAL\nDATA"]:::nav
+    Root --> M["🎛️ MANUAL\nCONTROL"]:::nav
+    Root --> C["⚙️ SYSTEM\nCONFIGURATION"]:::nav
+    Root --> Di["🔍 DIAGNOSTICS"]:::nav
+
+    D --> D1["Real-time\nGauges"]:::leaf
+    D --> D2["Active\nAlerts"]:::leaf
+    D --> D3["System Status\nIndicators"]:::leaf
+
+    H --> H1["Parameter\nSelection"]:::leaf
+    H --> H2["Date Range\nSelector"]:::leaf
+    H --> H3["Chart Type\nLine / Area"]:::leaf
+    H --> H4["Export Data\nCSV / JSON"]:::leaf
+
+    M --> M1["Nutrient\nPump Control"]:::leaf
+    M --> M2["pH Up\nPump Control"]:::leaf
+    M --> M3["pH Down\nPump Control"]:::leaf
+    M --> M4["Water Top-up\nValve Control"]:::leaf
+    M --> M5["Emergency\nStop"]:::alert
+
+    C --> C1["EC Target\nSettings"]:::leaf
+    C --> C2["pH Range\nSettings"]:::leaf
+    C --> C3["Reading\nInterval"]:::leaf
+    C --> C4["Alert\nThresholds"]:::leaf
+
+    Di --> Di1["Sensor\nStatus"]:::leaf
+    Di --> Di2["Calibration\nHistory"]:::leaf
+    Di --> Di3["System\nLog Viewer"]:::leaf
+    Di --> Di4["Anomaly\nHistory"]:::leaf
+
+    classDef root fill:#1a3a5c,stroke:#1a3a5c,color:#fff,font-weight:bold
+    classDef nav fill:#1565c0,stroke:#1565c0,color:#fff,font-weight:600
+    classDef leaf fill:#f0f6ff,stroke:#1565c0,color:#1a3a5c
+    classDef alert fill:#dc2626,stroke:#dc2626,color:#fff,font-weight:bold
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     FIGURE 4.8 — ACTIVITY DIAGRAM (HYBRID ALGORITHM)
+     ══════════════════════════════════════════════════════════════ -->
+<section class="diagram-section" id="fig48">
+  <div class="diagram-header">
+    <div class="fig-badge">FIGURE 4.8</div>
+    <div>
+      <h2>Activity Diagram – Hybrid Algorithm Decision Flow</h2>
+      <p>Control logic flowchart showing the complete decision process per cycle</p>
+    </div>
+  </div>
+  <div class="diagram-body">
+    <div class="mermaid">
+flowchart TD
+    Start(["▶  Start 15-min Cycle"]):::start
+    Read["📡 Read all sensors\nEC · pH · Temp · Humidity · Light · Water Level"]:::action
+    Validate["✅ Validate sensor data\n(range checks · spike filters)"]:::action
+    AnomalyCheck{"⚠️ Anomaly\ndetected?"}:::decision
+
+    Inhibit["🚫 Inhibit automatic dosing"]:::warning
+    Alert["🔴 Generate critical alert\n(notify Grower via dashboard)"]:::warning
+
+    WaterCheck{"💧 Water level\nbelow threshold?"}:::decision
+    TopUp["🪣 Activate solenoid valve\n(water top-up)"]:::action
+
+    PHCheck{"⚗️ pH outside\n5.5 – 6.5 range?"}:::decision
+    PHDose["💊 Dose pH Up / pH Down\n(peristaltic pump · calculated volume)"]:::action
+
+    MLPredict["🤖 XGBoost Model\nPredict optimal EC\n(inputs: temp · humidity · light)"]:::ml
+    ECCheck{"🌿 Current EC\n< predicted optimal?"}:::decision
+    NutDose["🧪 Dose nutrient concentrate\n(peristaltic pump · calculated volume)"]:::action
+
+    LogData["💾 Log actuation events\nto SQLite database"]:::action
+    UpdateDash["🖥️ Push update to\nNode-RED dashboard"]:::action
+    End(["⏸  End cycle — wait 15 min"]):::start
+
+    Start --> Read --> Validate --> AnomalyCheck
+
+    AnomalyCheck -->|"Critical"| Inhibit --> Alert --> WaterCheck
+    AnomalyCheck -->|"No / Warning"| WaterCheck
+
+    WaterCheck -->|"Yes"| TopUp --> PHCheck
+    WaterCheck -->|"No"| PHCheck
+
+    PHCheck -->|"Yes"| PHDose --> MLPredict
+    PHCheck -->|"No"| MLPredict
+
+    MLPredict --> ECCheck
+    ECCheck -->|"Yes — under target"| NutDose --> LogData
+    ECCheck -->|"No — on/above target"| LogData
+
+    LogData --> UpdateDash --> End
+
+    classDef start fill:#1a3a5c,stroke:#1a3a5c,color:#fff,font-weight:bold
+    classDef action fill:#dbeafe,stroke:#1565c0,color:#1a3a5c
+    classDef decision fill:#fef9c3,stroke:#b45309,color:#1a3a5c,font-weight:600
+    classDef warning fill:#fef2f2,stroke:#dc2626,color:#991b1b
+    classDef ml fill:#f5f3ff,stroke:#7c3aed,color:#4c1d95,font-weight:600
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    themeVariables: {
+      primaryColor: '#dbeafe',
+      primaryTextColor: '#1a3a5c',
+      primaryBorderColor: '#1565c0',
+      lineColor: '#374151',
+      secondaryColor: '#f0fdf4',
+      tertiaryColor: '#fef9c3',
+      background: '#ffffff',
+      mainBkg: '#f4f6f9',
+      nodeBorder: '#1565c0',
+      clusterBkg: '#eff6ff',
+      titleColor: '#1a3a5c',
+      edgeLabelBackground: '#f8fafc',
+      fontSize: '13px'
+    },
+    flowchart: { curve: 'basis', useMaxWidth: true },
+    sequence: { mirrorActors: false, useMaxWidth: true, boxMargin: 8 },
+    er: { useMaxWidth: true }
+  });
+</script>
+</body>
+</html>

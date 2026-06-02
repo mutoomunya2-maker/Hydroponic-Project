@@ -1,0 +1,362 @@
+[
+    {
+        "id": "e67b2d5a.18f2d",
+        "type": "tab",
+        "label": "Hydroponics Dashboard",
+        "disabled": false,
+        "info": "Dashboard for remote monitoring and control of the ESP32-based intelligent hydroponic system."
+    },
+
+    { "id": "ui-tab-main",       "type": "ui_tab",   "name": "Overview",                       "icon": "dashboard", "order": 1, "disabled": false, "hidden": false },
+
+    { "id": "ui-group-sensors",  "type": "ui_group", "name": "Sensor Readings",                "tab": "ui-tab-main", "order": 1, "disp": true, "width": "12", "collapse": false },
+    { "id": "ui-group-chart-ph", "type": "ui_group", "name": "pH Live History",                "tab": "ui-tab-main", "order": 2, "disp": true, "width": "12", "collapse": false },
+    { "id": "ui-group-chart-env","type": "ui_group", "name": "Environmental Live History",     "tab": "ui-tab-main", "order": 3, "disp": true, "width": "12", "collapse": false },
+    { "id": "ui-group-controls", "type": "ui_group", "name": "Actuators & Manual Override",    "tab": "ui-tab-main", "order": 4, "disp": true, "width": "6",  "collapse": false },
+    { "id": "ui-group-setpoints","type": "ui_group", "name": "System Configuration & Setpoints","tab": "ui-tab-main","order": 5, "disp": true, "width": "6",  "collapse": false },
+    { "id": "ui-group-alerts",   "type": "ui_group", "name": "⚠ System Alerts",               "tab": "ui-tab-main", "order": 6, "disp": true, "width": "12", "collapse": false },
+
+    {
+        "id": "mqtt-broker-config",
+        "type": "mqtt-broker",
+        "name": "Local MQTT Broker",
+        "broker": "localhost",
+        "port": "1883",
+        "clientid": "",
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true
+    },
+
+    {
+        "id": "mqtt-in-telemetry",
+        "type": "mqtt in",
+        "z": "e67b2d5a.18f2d",
+        "name": "MQTT Telemetry",
+        "topic": "hydroponics/telemetry",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "mqtt-broker-config",
+        "nl": false, "rap": true, "rh": 0, "inputs": 0,
+        "x": 130, "y": 140,
+        "wires": [["json-parser"]]
+    },
+
+    {
+        "id": "json-parser",
+        "type": "json",
+        "z": "e67b2d5a.18f2d",
+        "name": "Parse JSON",
+        "property": "payload",
+        "action": "", "pretty": false,
+        "x": 320, "y": 140,
+        "wires": [["split-sensor-data", "chart-formatter", "anomaly-detector"]]
+    },
+
+    {
+        "id": "split-sensor-data",
+        "type": "function",
+        "z": "e67b2d5a.18f2d",
+        "name": "Distribute Telemetry Values",
+        "func": "var t = msg.payload;\nreturn [\n    { payload: parseFloat(t.pH) },\n    { payload: parseFloat(t.water_level) },\n    { payload: parseFloat(t.light) },\n    { payload: parseFloat(t.temp) },\n    { payload: parseFloat(t.humidity) },\n    { payload: t.ph_pump_active   ? 'ON' : 'OFF' },\n    { payload: t.water_pump_active? 'ON' : 'OFF' },\n    { payload: t.manual_mode      ? 'YES': 'NO'  }\n];",
+        "outputs": 8,
+        "noerr": 0, "initialize": "", "finalize": "", "libs": [],
+        "x": 560, "y": 60,
+        "wires": [
+            ["ui-gauge-ph"],
+            ["ui-gauge-water"],
+            ["ui-gauge-light"],
+            ["ui-gauge-temp"],
+            ["ui-gauge-humidity"],
+            ["ui-text-pump-ph"],
+            ["ui-text-pump-water"],
+            ["ui-state-manual-mode"]
+        ]
+    },
+
+    {
+        "id": "chart-formatter",
+        "type": "function",
+        "z": "e67b2d5a.18f2d",
+        "name": "Format Live Chart Series",
+        "func": "// Produce two separate chart-ready messages:\n// msg[0] → pH chart  (series: pH only, scale 0-14)\n// msg[1] → env chart (series: Temp, Humidity, Water Level, Light, all 0-100 scale)\n\nvar t   = msg.payload;\nvar now = Date.now();   // epoch ms — ui_chart uses this as X axis\n\n// --- pH chart message ---\nvar phMsg = {\n    payload: [{\n        series: ['pH'],\n        data:   [[ { x: now, y: parseFloat(t.pH) } ]],\n        labels: ['Time']\n    }]\n};\n\n// --- Environmental chart message ---\nvar envMsg = {\n    payload: [{\n        series: ['Temp (°C)', 'Humidity (%)', 'Water Level (%)', 'Light (%)'],\n        data: [\n            [{ x: now, y: parseFloat(t.temp)        }],\n            [{ x: now, y: parseFloat(t.humidity)    }],\n            [{ x: now, y: parseFloat(t.water_level) }],\n            [{ x: now, y: parseFloat(t.light)       }]\n        ],\n        labels: ['Time']\n    }]\n};\n\nreturn [phMsg, envMsg];",
+        "outputs": 2,
+        "noerr": 0, "initialize": "", "finalize": "", "libs": [],
+        "x": 560, "y": 200,
+        "wires": [
+            ["ui-chart-ph"],
+            ["ui-chart-env"]
+        ]
+    },
+
+    {
+        "id": "ui-chart-ph",
+        "type": "ui_chart",
+        "z": "e67b2d5a.18f2d",
+        "name": "pH Live History Chart",
+        "group": "ui-group-chart-ph",
+        "order": 1,
+        "width": 12, "height": 4,
+        "label": "pH — Live History (last 30 min)",
+        "chartType": "line",
+        "legend": "true",
+        "xaxis": "show", "yaxis": "show",
+        "xmin": "", "xmax": "",
+        "ymin": "5", "ymax": "7",
+        "removeOlder": "30",
+        "removeOlderPoints": "300",
+        "removeOlderUnit": "60",
+        "cutout": 0,
+        "useOneColor": false,
+        "colors": ["#1f77b4","#aec7e8","#ff7f0e","#2ca02c","#98df8a","#d62728","#ff9896","#9467bd","#c5b0d5"],
+        "useOldStyle": false,
+        "outputs": 1,
+        "className": "",
+        "x": 820, "y": 160,
+        "wires": [[]]
+    },
+
+    {
+        "id": "ui-chart-env",
+        "type": "ui_chart",
+        "z": "e67b2d5a.18f2d",
+        "name": "Environmental Live History Chart",
+        "group": "ui-group-chart-env",
+        "order": 1,
+        "width": 12, "height": 4,
+        "label": "Temp / Humidity / Water Level / Light — Live History (last 30 min)",
+        "chartType": "line",
+        "legend": "true",
+        "xaxis": "show", "yaxis": "show",
+        "xmin": "", "xmax": "",
+        "ymin": "0", "ymax": "100",
+        "removeOlder": "30",
+        "removeOlderPoints": "300",
+        "removeOlderUnit": "60",
+        "cutout": 0,
+        "useOneColor": false,
+        "colors": ["#ff7f0e","#3399ff","#2ca02c","#e6e600","#d62728","#9467bd","#aec7e8","#98df8a","#c5b0d5"],
+        "useOldStyle": false,
+        "outputs": 1,
+        "className": "",
+        "x": 820, "y": 240,
+        "wires": [[]]
+    },
+
+    {
+        "id": "anomaly-detector",
+        "type": "function",
+        "z": "e67b2d5a.18f2d",
+        "name": "Anomaly Detector",
+        "func": "var THRESHOLDS = {\n    pH:          { min: 5.5, max: 6.5,  unit: '',   label: 'pH Level'     },\n    water_level: { min: 30,  max: 100,  unit: '%',  label: 'Water Level'  },\n    temp:        { min: 18,  max: 28,   unit: '°C', label: 'Temperature'  },\n    humidity:    { min: 40,  max: 70,   unit: '%',  label: 'Humidity'     },\n    light:       { min: 5,   max: 100,  unit: '%',  label: 'Light Level'  }\n};\n\nvar data   = msg.payload;\nvar alerts = [];\nvar ts     = new Date().toLocaleTimeString();\n\nObject.keys(THRESHOLDS).forEach(function(key) {\n    var cfg = THRESHOLDS[key];\n    var val = parseFloat(data[key]);\n    if (isNaN(val)) return;\n    if (val < cfg.min) {\n        alerts.push('⬇ ' + cfg.label + ' LOW: '  + val.toFixed(2) + cfg.unit + ' (min ' + cfg.min + cfg.unit + ')');\n    } else if (val > cfg.max) {\n        alerts.push('⬆ ' + cfg.label + ' HIGH: ' + val.toFixed(2) + cfg.unit + ' (max ' + cfg.max + cfg.unit + ')');\n    }\n});\n\n// --- STATUS BANNER ---\nvar statusHtml;\nif (alerts.length === 0) {\n    statusHtml = \"<span style='color:#00e676;font-weight:bold;font-size:1.1em;'>✔ All systems normal — \" + ts + \"</span>\";\n} else {\n    statusHtml = \"<div style='color:#ff5252;font-weight:bold;font-size:1em;'>\" +\n        \"<span style='font-size:1.2em;'>🚨 ALERT — \" + ts + \"</span><br>\" +\n        alerts.map(function(a){ return '• ' + a; }).join('<br>') + \"</div>\";\n}\nvar statusMsg = { payload: statusHtml };\n\nif (alerts.length === 0) {\n    return [ statusMsg, null, null ];\n}\n\n// --- POPUP ---\nvar notifMsg = { payload: alerts.join('\\n'), topic: '' };\n\n// --- ACCUMULATED LOG (keep last 10 entries) ---\nvar log = flow.get('alertLog') || [];\nlog.unshift('[' + ts + '] ' + alerts.join(' | '));\nif (log.length > 10) log = log.slice(0, 10);\nflow.set('alertLog', log);\nvar logMsg = { payload: log.join('<br>') };\n\nreturn [ statusMsg, notifMsg, logMsg ];",
+        "outputs": 3,
+        "noerr": 0, "initialize": "", "finalize": "", "libs": [],
+        "x": 560, "y": 340,
+        "wires": [
+            ["ui-alert-status"],
+            ["ui-alert-notification"],
+            ["ui-alert-log"]
+        ]
+    },
+
+    {
+        "id": "ui-alert-status",
+        "type": "ui_text",
+        "z": "e67b2d5a.18f2d",
+        "group": "ui-group-alerts",
+        "order": 1, "width": 12, "height": 2,
+        "name": "Alert Status Banner",
+        "label": "System Status",
+        "format": "{{{msg.payload}}}",
+        "layout": "row-spread", "className": "",
+        "x": 820, "y": 300,
+        "wires": []
+    },
+
+    {
+        "id": "ui-alert-notification",
+        "type": "ui_toast",
+        "z": "e67b2d5a.18f2d",
+        "position": "top right",
+        "displayTime": "6",
+        "highlight": "#ff5252",
+        "sendall": true,
+        "outputs": 0,
+        "ok": "Dismiss", "cancel": "",
+        "raw": false, "className": "",
+        "name": "Alert Popup Notification",
+        "x": 820, "y": 340,
+        "wires": []
+    },
+
+    {
+        "id": "ui-alert-log",
+        "type": "ui_text",
+        "z": "e67b2d5a.18f2d",
+        "group": "ui-group-alerts",
+        "order": 2, "width": 12, "height": 4,
+        "name": "Alert History Log",
+        "label": "Recent Alerts (last 10)",
+        "format": "{{{msg.payload}}}",
+        "layout": "col-center", "className": "",
+        "x": 820, "y": 380,
+        "wires": []
+    },
+
+    {
+        "id": "ui-gauge-ph",
+        "type": "ui_gauge",
+        "z": "e67b2d5a.18f2d",
+        "name": "pH Level",
+        "group": "ui-group-sensors",
+        "order": 1, "width": 3, "height": 3,
+        "gtype": "gage", "title": "pH Value", "label": "pH",
+        "format": "{{value}}",
+        "min": 0, "max": 14,
+        "colors": ["#e60000","#00b300","#e60000"],
+        "seg1": "5.5", "seg2": "6.5",
+        "diff": false, "className": "",
+        "x": 820, "y": 40, "wires": []
+    },
+
+    {
+        "id": "ui-gauge-water",
+        "type": "ui_gauge",
+        "z": "e67b2d5a.18f2d",
+        "name": "Water Level",
+        "group": "ui-group-sensors",
+        "order": 2, "width": 3, "height": 3,
+        "gtype": "level", "title": "Water Level", "label": "%",
+        "format": "{{value}}%",
+        "min": 0, "max": 100,
+        "colors": ["#ff3333","#ffc000","#3399ff"],
+        "seg1": "30", "seg2": "60",
+        "diff": false, "className": "",
+        "x": 820, "y": 80, "wires": []
+    },
+
+    {
+        "id": "ui-gauge-light",
+        "type": "ui_gauge",
+        "z": "e67b2d5a.18f2d",
+        "name": "Light Intensity",
+        "group": "ui-group-sensors",
+        "order": 3, "width": 2, "height": 2,
+        "gtype": "gage", "title": "Light Level", "label": "%",
+        "format": "{{value}}%",
+        "min": 0, "max": 100,
+        "colors": ["#5c5c5c","#e6e600","#ffaa00"],
+        "seg1": "30", "seg2": "75",
+        "diff": false, "className": "",
+        "x": 820, "y": 120, "wires": []
+    },
+
+    {
+        "id": "ui-gauge-temp",
+        "type": "ui_gauge",
+        "z": "e67b2d5a.18f2d",
+        "name": "Temperature",
+        "group": "ui-group-sensors",
+        "order": 4, "width": 2, "height": 2,
+        "gtype": "gage", "title": "Temp", "label": "°C",
+        "format": "{{value}}°C",
+        "min": 0, "max": 50,
+        "colors": ["#3399ff","#00b300","#ff3333"],
+        "seg1": "18", "seg2": "28",
+        "diff": false, "className": "",
+        "x": 820, "y": 160, "wires": []
+    },
+
+    {
+        "id": "ui-gauge-humidity",
+        "type": "ui_gauge",
+        "z": "e67b2d5a.18f2d",
+        "name": "Humidity",
+        "group": "ui-group-sensors",
+        "order": 5, "width": 2, "height": 2,
+        "gtype": "gage", "title": "Humidity", "label": "%",
+        "format": "{{value}}%",
+        "min": 0, "max": 100,
+        "colors": ["#ff9933","#33cc33","#3366ff"],
+        "seg1": "40", "seg2": "70",
+        "diff": false, "className": "",
+        "x": 820, "y": 200, "wires": []
+    },
+
+    {
+        "id": "ui-text-pump-ph",
+        "type": "ui_text",
+        "z": "e67b2d5a.18f2d",
+        "group": "ui-group-controls",
+        "order": 1, "width": 3, "height": 1,
+        "name": "pH Pump Status",
+        "label": "pH Pump",
+        "format": "<span style='color:{{msg.payload == \"ON\" ? \"green\":\"gray\"}}; font-weight:bold;'>{{msg.payload}}</span>",
+        "layout": "row-spread", "className": "",
+        "x": 820, "y": 240, "wires": []
+    },
+
+    {
+        "id": "ui-text-pump-water",
+        "type": "ui_text",
+        "z": "e67b2d5a.18f2d",
+        "group": "ui-group-controls",
+        "order": 2, "width": 3, "height": 1,
+        "name": "Water Pump Status",
+        "label": "Water Pump",
+        "format": "<span style='color:{{msg.payload == \"ON\" ? \"green\":\"gray\"}}; font-weight:bold;'>{{msg.payload}}</span>",
+        "layout": "row-spread", "className": "",
+        "x": 820, "y": 280, "wires": []
+    },
+
+    {
+        "id": "ui-state-manual-mode",
+        "type": "ui_text",
+        "z": "e67b2d5a.18f2d",
+        "group": "ui-group-controls",
+        "order": 3, "width": 3, "height": 1,
+        "name": "System Override Mode State",
+        "label": "Manual Override Active",
+        "format": "<span style='color:{{msg.payload == \"YES\" ? \"orange\":\"green\"}}; font-weight:bold;'>{{msg.payload}}</span>",
+        "layout": "row-spread", "className": "",
+        "x": 820, "y": 320, "wires": []
+    },
+
+    {
+        "id": "mqtt-in-commands",
+        "type": "mqtt in",
+        "z": "e67b2d5a.18f2d",
+        "name": "MQTT ML Commands",
+        "topic": "hydroponics/commands",
+        "qos": "0", "datatype": "utf8",
+        "broker": "mqtt-broker-config",
+        "nl": false, "rap": true, "rh": 0, "inputs": 0,
+        "x": 130, "y": 440,
+        "wires": [["json-parser-commands"]]
+    },
+
+    {
+        "id": "json-parser-commands",
+        "type": "json",
+        "z": "e67b2d5a.18f2d",
+        "name": "Parse Commands JSON",
+        "property": "payload",
+        "action": "", "pretty": false,
+        "x": 340, "y": 440,
+        "wires": [["ui-text-ml-recommendation"]]
+    },
+
+    {
+        "id": "ui-text-ml-recommendation",
+        "type": "ui_text",
+        "z": "e67b2d5a.18f2d",
+        "group": "ui-group-setpoints",
+        "order": 1, "width": 6, "height": 2,
+        "name": "ML Target Recommendation UI",
+        "label": "ML Recommended pH Band",
+        "format": "{{msg.payload.target_ph_min}} – {{msg.payload.target_ph_max}}",
+        "layout": "row-spread", "className": "",
+        "x": 560, "y": 440, "wires": []
+    }
+]
